@@ -1,0 +1,1775 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0f1d2b">
+<title>LabConnect – Réseau des Pros</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0f1d2b;--bg2:#152437;--card:#1c2e45;--card2:#223450;--cyan:#00d4ff;--teal:#0d9488;--amber:#f59e0b;--rose:#f43f5e;--violet:#8b5cf6;--text:#eaf5ff;--muted:#7fa0bc;--border:rgba(255,255,255,.12);--grad:linear-gradient(135deg,#00d4ff,#0d9488);--grad2:linear-gradient(135deg,#0f1d2b,#162840,#0d1e30);--r:16px;--r-sm:10px;--nav:68px;}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);height:100%;overflow:hidden;}
+.util-scr{position:fixed;inset:0;z-index:1000;display:none;flex-direction:column;align-items:center;justify-content:center;background:var(--grad2);padding:28px;text-align:center;}
+.status-icon{font-size:72px;margin-bottom:20px;animation:float 3s ease-in-out infinite;}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+.status-title{font-family:'Bebas Neue',sans-serif;font-size:32px;color:var(--cyan);letter-spacing:2px;margin-bottom:12px;}
+.status-text{font-size:14px;color:var(--muted);line-height:1.8;max-width:300px;margin:0 auto 28px;}
+.status-badge{background:rgba(0,212,255,.1);border:1px solid rgba(0,212,255,.3);border-radius:40px;padding:10px 24px;color:var(--cyan);font-size:12px;font-weight:700;letter-spacing:2px;margin-bottom:24px;display:inline-block;}
+.status-btn{background:transparent;border:1.5px solid rgba(255,255,255,.2);color:var(--text);padding:13px 32px;border-radius:40px;font-size:14px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;}
+#auth-screen{position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;align-items:center;background:var(--bg);overflow-y:auto;}
+.auth-bg{position:fixed;inset:0;background:radial-gradient(ellipse at 20% 30%,rgba(0,212,255,.15) 0%,transparent 60%),radial-gradient(ellipse at 80% 70%,rgba(13,148,136,.12) 0%,transparent 60%);pointer-events:none;}
+.auth-wrap{position:relative;z-index:1;width:100%;max-width:420px;padding:52px 24px 40px;}
+.auth-brand{margin-bottom:36px;}
+.auth-brand-icon{margin-bottom:8px;display:flex;}
+.auth-brand-name{font-family:'Bebas Neue',sans-serif;font-size:42px;color:var(--cyan);letter-spacing:4px;}
+.auth-brand-sub{font-size:11px;color:var(--muted);letter-spacing:3px;text-transform:uppercase;}
+.auth-box{background:rgba(255,255,255,.04);backdrop-filter:blur(20px);border:1px solid var(--border);border-radius:20px;padding:28px;}
+.auth-tabs{display:flex;gap:0;margin-bottom:24px;background:rgba(255,255,255,.05);border-radius:12px;padding:4px;}
+.auth-tab{flex:1;padding:10px;border-radius:9px;border:none;cursor:pointer;font-family:'Syne',sans-serif;font-size:13px;font-weight:700;background:transparent;color:var(--muted);transition:all .2s;}
+.auth-tab.active{background:rgba(0,212,255,.15);color:var(--cyan);border:1px solid rgba(0,212,255,.3);}
+.auth-form{display:none;}
+.auth-form.active{display:block;}
+.f-grp{margin-bottom:14px;}
+.f-lbl{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px;}
+.f-inp{width:100%;padding:13px 16px;background:rgba(255,255,255,.06);border:1.5px solid var(--border);border-radius:12px;font-family:'DM Sans',sans-serif;font-size:14px;color:var(--text);outline:none;transition:border-color .2s;}
+.f-inp:focus{border-color:rgba(0,212,255,.6);}
+.f-inp::placeholder{color:rgba(255,255,255,.2);}
+.f-inp option{background:#0d1625;color:var(--text);}
+.auth-cta{width:100%;padding:15px;background:var(--grad);color:#000;border:none;border-radius:12px;font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:2px;cursor:pointer;margin-top:6px;}
+.auth-cta:disabled{opacity:.5;}
+.auth-div{text-align:center;color:var(--muted);font-size:12px;margin:16px 0;}
+.public-btn{width:100%;padding:13px;background:transparent;color:var(--muted);border:1.5px solid var(--border);border-radius:12px;font-family:'DM Sans',sans-serif;font-size:14px;cursor:pointer;}
+#main-app{width:100vw;height:100vh;display:none;flex-direction:column;position:relative;overflow:hidden;}
+.scr{position:absolute;inset:0;bottom:var(--nav);overflow-y:auto;overflow-x:hidden;background:var(--bg);display:none;}
+.scr.active{display:block;animation:fadeUp .3s ease both;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.hero{background:var(--grad2);padding:54px 20px 24px;position:relative;overflow:hidden;border-bottom:1px solid var(--border);}
+.hero::before{content:'';position:absolute;top:-80px;right:-80px;width:250px;height:250px;border-radius:50%;background:radial-gradient(circle,rgba(0,212,255,.12),transparent);}
+.hero-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;position:relative;z-index:1;}
+.hero-brand{display:flex;align-items:center;gap:10px;}
+.hero-dot{width:10px;height:10px;border-radius:50%;background:var(--grad);box-shadow:0 0 12px var(--cyan);}
+.hero-bname{font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--cyan);letter-spacing:3px;}
+.hero-bsub{font-size:9px;color:var(--muted);letter-spacing:2px;}
+.hero-btn{background:rgba(255,255,255,.08);border:1px solid var(--border);border-radius:10px;padding:8px 16px;color:var(--text);font-size:12px;font-weight:600;cursor:pointer;transition:all .2s;}
+.hero-btn.logout-btn{background:rgba(244,63,94,.15);border-color:rgba(244,63,94,.5);color:var(--rose);}
+.hero-btn.logout-btn:active{background:rgba(244,63,94,.3);}
+.hero-content{position:relative;z-index:1;}
+.hero-tag{display:inline-flex;align-items:center;gap:6px;background:rgba(0,212,255,.1);border:1px solid rgba(0,212,255,.3);border-radius:20px;padding:5px 14px;font-size:11px;font-weight:700;color:var(--cyan);letter-spacing:1px;margin-bottom:12px;}
+.htag-dot{width:6px;height:6px;border-radius:50%;background:var(--cyan);animation:blink 1.5s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.hero-title{font-family:'Bebas Neue',sans-serif;font-size:34px;line-height:1.05;color:var(--text);letter-spacing:1px;margin-bottom:8px;}
+.hero-title span{color:var(--cyan);}
+.hero-sub{font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:16px;}
+.hero-pseudo{font-family:'Bebas Neue',sans-serif;font-size:20px;color:var(--cyan);letter-spacing:2px;margin-bottom:16px;}
+.hero-btns{display:flex;gap:10px;}
+.hero-cta{flex:1;padding:13px;background:var(--grad);color:#000;border:none;border-radius:12px;font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:2px;cursor:pointer;}
+.hero-urg{padding:13px 18px;background:rgba(244,63,94,.15);border:1.5px solid rgba(244,63,94,.4);color:var(--rose);border-radius:12px;font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:2px;cursor:pointer;}
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:16px 20px 0;}
+.stat-box{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px 10px;text-align:center;}
+.stat-num{font-family:'Bebas Neue',sans-serif;font-size:26px;color:var(--cyan);letter-spacing:2px;}
+.stat-lbl{font-size:10px;color:var(--muted);margin-top:2px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;}
+.sec{font-family:'Bebas Neue',sans-serif;font-size:20px;color:var(--text);letter-spacing:2px;padding:20px 20px 10px;display:flex;align-items:center;justify-content:space-between;}
+.sec a{font-size:12px;font-family:'DM Sans',sans-serif;font-weight:700;color:var(--cyan);text-decoration:none;cursor:pointer;background:rgba(0,212,255,.1);padding:5px 14px;border-radius:20px;}
+.feat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding:0 20px 4px;}
+.feat{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:18px;cursor:pointer;transition:transform .18s;position:relative;overflow:hidden;}
+.feat::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--grad);}
+.feat.c2::before{background:linear-gradient(90deg,#0d9488,#34d399);}
+.feat.c3::before{background:linear-gradient(90deg,#f59e0b,#fcd34d);}
+.feat.c4::before{background:linear-gradient(90deg,#f43f5e,#fb7185);}
+.feat.c5::before{background:linear-gradient(90deg,#8b5cf6,#c084fc);}
+.feat.c6::before{background:linear-gradient(90deg,#f43f5e,#f59e0b);}
+.feat:active{transform:scale(.97);}
+.feat-ic{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:12px;background:rgba(0,212,255,.08);}
+.feat.c2 .feat-ic{background:rgba(13,148,136,.1);}
+.feat.c3 .feat-ic{background:rgba(245,158,11,.1);}
+.feat.c4 .feat-ic{background:rgba(244,63,94,.1);}
+.feat.c5 .feat-ic{background:rgba(139,92,246,.1);}
+.feat.c6 .feat-ic{background:rgba(244,63,94,.08);}
+.feat-name{font-family:'Syne',sans-serif;font-size:14px;font-weight:800;color:var(--text);margin-bottom:4px;}
+.feat-desc{font-size:11px;color:var(--muted);line-height:1.5;}
+.feat-badge{position:absolute;top:10px;right:10px;font-size:9px;font-weight:700;padding:3px 8px;border-radius:20px;background:rgba(0,212,255,.15);color:var(--cyan);}
+.hscroll{display:flex;gap:12px;padding:4px 20px 20px;overflow-x:auto;scrollbar-width:none;}
+.hscroll::-webkit-scrollbar{display:none;}
+.ev-card{min-width:170px;background:var(--card);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;flex-shrink:0;}
+.ev-top{padding:14px;text-align:center;background:rgba(0,212,255,.05);border-bottom:1px solid var(--border);}
+.ev-day{font-family:'Bebas Neue',sans-serif;font-size:32px;color:var(--cyan);letter-spacing:2px;line-height:1;}
+.ev-month{font-size:10px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:1px;}
+.ev-info{padding:12px;}
+.ev-title{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:var(--text);margin-bottom:4px;}
+.ev-loc{font-size:11px;color:var(--muted);}
+.ev-tag{font-size:10px;padding:3px 10px;border-radius:20px;background:rgba(0,212,255,.1);color:var(--cyan);font-weight:700;display:inline-block;margin-top:6px;}
+.urg-header{background:linear-gradient(135deg,#1a0010,#3d0020);padding:54px 20px 24px;border-bottom:1px solid rgba(244,63,94,.3);}
+.urg-row{display:flex;align-items:center;gap:12px;margin-bottom:8px;}
+.urg-pulse{width:14px;height:14px;border-radius:50%;background:var(--rose);box-shadow:0 0 0 0 rgba(244,63,94,.4);animation:urgp 1.2s infinite;}
+@keyframes urgp{0%{box-shadow:0 0 0 0 rgba(244,63,94,.6)}70%{box-shadow:0 0 0 12px rgba(244,63,94,0)}100%{box-shadow:0 0 0 0 rgba(244,63,94,0)}}
+.urg-title{font-family:'Bebas Neue',sans-serif;font-size:28px;color:var(--rose);letter-spacing:3px;}
+.urg-sub{font-size:13px;color:rgba(244,63,94,.7);}
+.urg-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:16px 20px;}
+.urg-card{background:var(--card);border:1px solid rgba(244,63,94,.2);border-radius:var(--r);padding:18px;cursor:pointer;transition:transform .15s;}
+.urg-card:active{transform:scale(.97);}
+.urg-cicon{font-size:28px;margin-bottom:10px;}
+.urg-ctitle{font-family:'Syne',sans-serif;font-size:13px;font-weight:800;color:var(--text);margin-bottom:4px;}
+.urg-cdesc{font-size:11px;color:var(--muted);line-height:1.4;}
+.urg-detail{display:none;background:var(--card2);border:1px solid rgba(244,63,94,.3);border-radius:var(--r);padding:20px;margin:0 20px 16px;}
+.urg-detail.show{display:block;animation:fadeUp .2s ease;}
+.urg-dtitle{font-family:'Bebas Neue',sans-serif;font-size:20px;color:var(--rose);letter-spacing:2px;margin-bottom:14px;}
+.urg-step{display:flex;gap:12px;margin-bottom:12px;}
+.urg-snum{width:28px;height:28px;border-radius:50%;background:rgba(244,63,94,.15);border:1px solid rgba(244,63,94,.4);display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:14px;color:var(--rose);flex-shrink:0;}
+.urg-stxt{font-size:13px;color:var(--text);line-height:1.6;padding-top:3px;}
+.urg-warn{background:rgba(244,63,94,.08);border:1px solid rgba(244,63,94,.2);border-radius:10px;padding:12px;margin-top:12px;font-size:12px;color:rgba(244,63,94,.8);line-height:1.6;}
+.urg-close{display:block;width:100%;margin-top:14px;padding:10px;background:rgba(244,63,94,.1);border:1px solid rgba(244,63,94,.3);border-radius:10px;color:var(--rose);font-family:'Syne',sans-serif;font-size:13px;font-weight:700;cursor:pointer;text-align:center;}
+.proto-hdr{background:var(--grad2);padding:54px 20px 20px;border-bottom:1px solid var(--border);}
+.proto-htitle{font-family:'Bebas Neue',sans-serif;font-size:28px;color:var(--text);letter-spacing:2px;}
+.proto-hsub{font-size:13px;color:var(--muted);margin-top:4px;}
+.proto-search{margin:14px 20px 0;background:rgba(255,255,255,.05);border:1.5px solid var(--border);border-radius:12px;display:flex;align-items:center;gap:10px;padding:12px 16px;}
+.proto-search input{flex:1;background:transparent;border:none;outline:none;font-family:'DM Sans',sans-serif;font-size:14px;color:var(--text);}
+.proto-search input::placeholder{color:var(--muted);}
+.proto-cats{display:flex;gap:8px;padding:14px 20px;overflow-x:auto;scrollbar-width:none;}
+.proto-cats::-webkit-scrollbar{display:none;}
+.p-cat{padding:8px 18px;border-radius:20px;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer;border:1.5px solid var(--border);background:transparent;color:var(--muted);transition:all .15s;}
+.p-cat.active{background:rgba(0,212,255,.1);color:var(--cyan);border-color:rgba(0,212,255,.4);}
+.proto-list{padding:0 20px 24px;display:flex;flex-direction:column;gap:10px;}
+.proto-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;}
+.proto-head{padding:16px 18px;display:flex;align-items:center;gap:14px;cursor:pointer;}
+.proto-icon{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;background:rgba(0,212,255,.08);flex-shrink:0;}
+.proto-name{font-family:'Syne',sans-serif;font-size:14px;font-weight:800;color:var(--text);}
+.proto-ctag{font-size:10px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-top:2px;}
+.proto-arr{margin-left:auto;color:var(--muted);font-size:16px;}
+.proto-body{display:none;padding:16px 18px 18px;border-top:1px solid var(--border);}
+.proto-body.open{display:block;animation:fadeUp .2s ease;}
+.psec{margin-bottom:14px;}
+.psec-title{font-family:'Syne',sans-serif;font-size:12px;font-weight:800;color:var(--cyan);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;}
+.psec-text{font-size:13px;color:var(--muted);line-height:1.7;}
+.psteps{list-style:none;display:flex;flex-direction:column;gap:8px;}
+.pstep{display:flex;gap:10px;}
+.pstep-n{width:24px;height:24px;border-radius:50%;background:rgba(0,212,255,.1);border:1px solid rgba(0,212,255,.3);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:var(--cyan);flex-shrink:0;}
+.pstep-t{font-size:13px;color:var(--text);line-height:1.6;padding-top:2px;}
+.pnote{background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.2);border-radius:10px;padding:12px;margin-top:12px;font-size:12px;color:var(--amber);line-height:1.6;}
+.ppdf-btn{display:block;width:100%;margin-top:14px;padding:11px;background:rgba(0,212,255,.08);border:1px solid rgba(0,212,255,.3);border-radius:10px;color:var(--cyan);font-family:'Syne',sans-serif;font-size:13px;font-weight:700;cursor:pointer;text-align:center;}
+.calc-list{padding:14px 20px 24px;display:flex;flex-direction:column;gap:12px;}
+.calc-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;}
+.calc-head{padding:18px;display:flex;align-items:center;gap:14px;cursor:pointer;}
+.calc-ic{width:46px;height:46px;border-radius:12px;background:rgba(0,212,255,.08);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;}
+.calc-name{font-family:'Syne',sans-serif;font-size:15px;font-weight:800;color:var(--text);}
+.calc-formula{font-size:11px;color:var(--muted);margin-top:3px;font-style:italic;}
+.calc-arr{margin-left:auto;color:var(--muted);font-size:16px;}
+.calc-body{display:none;padding:0 18px 18px;border-top:1px solid var(--border);padding-top:16px;}
+.calc-body.open{display:block;animation:fadeUp .2s ease;}
+.calc-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;}
+.calc-single{margin-bottom:12px;}
+.c-lbl{font-size:11px;color:var(--muted);margin-bottom:5px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;}
+.c-inp{width:100%;padding:12px 14px;background:rgba(255,255,255,.05);border:1.5px solid var(--border);border-radius:10px;font-family:'DM Sans',sans-serif;font-size:14px;color:var(--text);outline:none;}
+.c-inp:focus{border-color:rgba(0,212,255,.5);}
+.c-inp option{background:#0d1625;color:var(--text);}
+.c-btn{width:100%;padding:13px;background:var(--grad);color:#000;border:none;border-radius:12px;font-family:'Bebas Neue',sans-serif;font-size:17px;letter-spacing:2px;cursor:pointer;}
+.c-res{margin-top:14px;padding:16px;background:rgba(0,212,255,.05);border:1px solid rgba(0,212,255,.15);border-radius:14px;text-align:center;display:none;}
+.c-res.show{display:block;animation:fadeUp .2s ease;}
+.c-val{font-family:'Bebas Neue',sans-serif;font-size:38px;color:var(--cyan);letter-spacing:3px;}
+.c-unit{font-size:12px;color:var(--muted);margin-top:2px;}
+.c-interp{font-size:12px;margin-top:10px;padding:7px 16px;border-radius:20px;display:inline-block;font-weight:700;}
+.r-ok{background:rgba(13,148,136,.15);color:#34d399;}
+.r-hi{background:rgba(244,63,94,.15);color:#fb7185;}
+.r-lo{background:rgba(245,158,11,.15);color:var(--amber);}
+.forum-cats,.proto-cats-inner{display:flex;gap:8px;padding:14px 20px;overflow-x:auto;scrollbar-width:none;}
+.forum-cats::-webkit-scrollbar{display:none;}
+.f-cat{padding:8px 18px;border-radius:20px;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer;border:1.5px solid var(--border);background:transparent;color:var(--muted);transition:all .15s;}
+.f-cat.active{background:rgba(0,212,255,.1);color:var(--cyan);border-color:rgba(0,212,255,.4);}
+.posts-list,.jobs-list{padding:0 20px 24px;display:flex;flex-direction:column;gap:14px;}
+.post-card,.job-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:18px;}
+.post-top{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
+.av{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:18px;color:#000;flex-shrink:0;}
+.av-blue{background:var(--grad);}
+.av-teal{background:linear-gradient(135deg,#0d9488,#34d399);}
+.av-amber{background:linear-gradient(135deg,#f59e0b,#fcd34d);}
+.av-rose{background:linear-gradient(135deg,#f43f5e,#fb7185);}
+.av-violet{background:linear-gradient(135deg,#8b5cf6,#c084fc);}
+.post-pseudo{font-size:14px;font-weight:700;color:var(--cyan);}
+.post-role{font-size:11px;color:var(--muted);margin-top:1px;}
+.post-time{font-size:11px;color:var(--muted);margin-left:auto;background:rgba(255,255,255,.05);padding:3px 10px;border-radius:20px;}
+.post-title{font-family:'Syne',sans-serif;font-size:15px;font-weight:800;color:var(--text);margin-bottom:8px;line-height:1.3;}
+.post-body{font-size:13px;color:var(--muted);line-height:1.6;}
+.post-tags{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap;}
+.tag{font-size:11px;padding:4px 12px;border-radius:20px;font-weight:700;background:rgba(0,212,255,.1);color:var(--cyan);}
+.tag-teal{background:rgba(13,148,136,.1);color:#34d399;text-decoration:none;}
+.tag-muted{font-size:11px;padding:4px 12px;border-radius:20px;background:rgba(255,255,255,.05);color:var(--muted);}
+.post-foot{display:flex;gap:10px;margin-top:14px;padding-top:14px;border-top:1px solid var(--border);}
+.post-act{background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:20px;padding:6px 14px;font-size:12px;color:var(--muted);cursor:pointer;font-weight:600;font-family:'DM Sans',sans-serif;}
+.post-act.liked{background:rgba(244,63,94,.1);border-color:rgba(244,63,94,.3);color:var(--rose);}
+.post-del{margin-left:auto;background:rgba(244,63,94,.1);border:1px solid rgba(244,63,94,.2);border-radius:20px;padding:6px 12px;font-size:12px;color:var(--rose);cursor:pointer;}
+/* ── COMMENT BOX ── */
+.comment-box{display:none;margin-top:12px;padding-top:12px;border-top:1px solid var(--border);}
+.comment-box.open{display:block;animation:fadeUp .2s ease;}
+.comment-input{width:100%;background:rgba(255,255,255,.05);border:1.5px solid var(--border);border-radius:14px;padding:12px 14px;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--text);outline:none;resize:none;min-height:44px;max-height:140px;overflow-y:auto;transition:border-color .2s,min-height .2s;line-height:1.5;}
+.comment-input:focus{border-color:rgba(0,212,255,.55);background:rgba(255,255,255,.07);}
+.comment-input::placeholder{color:rgba(255,255,255,.25);}
+.comment-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:8px;}
+.comment-cancel{padding:8px 16px;background:transparent;border:1px solid var(--border);border-radius:20px;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer;font-family:'DM Sans',sans-serif;}
+.comment-send{padding:8px 18px;background:var(--grad);color:#000;border:none;border-radius:20px;font-size:12px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;opacity:.5;pointer-events:none;transition:opacity .2s;}
+.comment-send.ready{opacity:1;pointer-events:all;}
+.pub-wrap{margin:0 20px 16px;}
+.pub-box{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:20px;}
+.pub-title{font-family:'Bebas Neue',sans-serif;font-size:20px;color:var(--cyan);letter-spacing:2px;margin-bottom:16px;}
+.p-field{margin-bottom:13px;}
+.p-lbl{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px;}
+.p-inp{width:100%;padding:12px 14px;background:rgba(255,255,255,.05);border:1.5px solid var(--border);border-radius:12px;font-family:'DM Sans',sans-serif;font-size:14px;color:var(--text);outline:none;}
+.p-inp:focus{border-color:rgba(0,212,255,.5);}
+.p-inp option{background:#0d1625;}
+textarea.p-inp{min-height:90px;resize:vertical;}
+.p-btn{width:100%;padding:14px;background:var(--grad);color:#000;border:none;border-radius:12px;font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:2px;cursor:pointer;}
+.p-btn:disabled{opacity:.6;}
+.file-drop{display:flex;align-items:center;gap:12px;padding:12px 14px;border:2px dashed var(--border);border-radius:12px;cursor:pointer;}
+.file-drop input{display:none;}
+.file-lbl{font-size:13px;color:var(--muted);cursor:pointer;}
+.job-card{position:relative;}
+.job-badge{position:absolute;top:16px;right:16px;padding:4px 12px;border-radius:20px;font-size:10px;font-weight:700;background:rgba(13,148,136,.15);color:#34d399;}
+.job-co{display:flex;align-items:center;gap:12px;margin-bottom:12px;}
+.job-logo{width:46px;height:46px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:24px;}
+.job-coname{font-weight:700;font-size:14px;color:var(--text);}
+.job-loc{font-size:12px;color:var(--muted);margin-top:2px;}
+.job-title{font-family:'Syne',sans-serif;font-size:16px;font-weight:800;color:var(--text);margin-bottom:10px;line-height:1.3;}
+.job-meta{display:flex;gap:8px;flex-wrap:wrap;}
+.job-desc-txt{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.5;}
+.job-actions{display:flex;gap:10px;margin-top:16px;}
+.btn-main{flex:1;padding:12px;background:var(--grad);color:#000;border:none;border-radius:12px;font-family:'Bebas Neue',sans-serif;font-size:15px;letter-spacing:1px;cursor:pointer;}
+.btn-sec{padding:12px 16px;background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:12px;font-size:16px;cursor:pointer;}
+.btn-del{padding:10px 14px;background:rgba(244,63,94,.1);border:1px solid rgba(244,63,94,.2);border-radius:12px;font-size:16px;cursor:pointer;}
+.job-filters{display:flex;gap:8px;padding:14px 20px;overflow-x:auto;scrollbar-width:none;}
+.job-filters::-webkit-scrollbar{display:none;}
+.j-filter{padding:8px 16px;border-radius:20px;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer;border:1.5px solid var(--border);background:transparent;color:var(--muted);transition:all .15s;}
+.j-filter.active{background:rgba(13,148,136,.1);color:#34d399;border-color:rgba(13,148,136,.4);}
+.prof-hero{background:var(--grad2);padding:54px 20px 32px;text-align:center;border-bottom:1px solid var(--border);}
+.prof-av{width:86px;height:86px;border-radius:50%;background:rgba(0,212,255,.1);border:2px solid rgba(0,212,255,.4);display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:38px;color:var(--cyan);margin:0 auto 14px;box-shadow:0 0 24px rgba(0,212,255,.15);}
+.prof-pseudo{font-family:'Bebas Neue',sans-serif;font-size:26px;color:var(--cyan);letter-spacing:2px;}
+.prof-role-txt{font-size:13px;color:var(--muted);margin-top:4px;}
+.prof-badges{display:flex;gap:8px;justify-content:center;margin-top:14px;flex-wrap:wrap;}
+.prof-badge{padding:5px 14px;border-radius:20px;font-size:11px;font-weight:700;background:rgba(0,212,255,.08);color:var(--cyan);border:1px solid rgba(0,212,255,.2);}
+.cv-box{margin:16px 20px;background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:20px;}
+.cv-title{font-family:'Bebas Neue',sans-serif;font-size:18px;color:var(--text);letter-spacing:1px;margin-bottom:14px;}
+.prof-menu{padding:0 20px;display:flex;flex-direction:column;gap:10px;margin-top:4px;}
+.m-item{background:var(--card);border:1px solid var(--border);border-radius:var(--r-sm);padding:18px;display:flex;align-items:center;gap:14px;cursor:pointer;}
+.m-item:active{border-color:var(--cyan);}
+.m-ic{font-size:22px;width:36px;text-align:center;}
+.m-tx{flex:1;}
+.m-tit{font-size:14px;font-weight:700;color:var(--text);}
+.m-sub{font-size:12px;color:var(--muted);margin-top:2px;}
+.m-arr{color:var(--muted);font-size:18px;}
+.admin-hdr{background:linear-gradient(135deg,#1a0d3d,#2d1b69);padding:54px 20px 24px;border-bottom:1px solid rgba(139,92,246,.2);}
+.admin-title{font-family:'Bebas Neue',sans-serif;font-size:28px;color:#c084fc;letter-spacing:3px;}
+.admin-sub{font-size:13px;color:rgba(139,92,246,.7);margin-top:4px;}
+.a-tabs{display:flex;overflow-x:auto;background:var(--card2);border-bottom:1px solid var(--border);}
+.a-tab{padding:14px 20px;font-family:'Syne',sans-serif;font-size:13px;font-weight:800;color:var(--muted);cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent;}
+.a-tab.active{color:#c084fc;border-bottom-color:#8b5cf6;}
+.a-sec{display:none;padding:16px 20px;}
+.a-sec.active{display:block;}
+.admin-card{background:var(--card);border:1px solid rgba(139,92,246,.15);border-radius:var(--r-sm);padding:16px;margin-bottom:12px;}
+.admin-pseudo{font-family:'Syne',sans-serif;font-size:15px;font-weight:800;color:#c084fc;margin-bottom:4px;}
+.admin-detail{font-size:12px;color:var(--muted);margin-bottom:2px;}
+.admin-btns{display:flex;gap:10px;margin-top:12px;}
+.btn-approve{flex:1;padding:10px;background:rgba(13,148,136,.15);color:#34d399;border:1px solid rgba(13,148,136,.3);border-radius:10px;font-family:'Syne',sans-serif;font-size:13px;font-weight:700;cursor:pointer;}
+.btn-reject{flex:1;padding:10px;background:rgba(244,63,94,.15);color:var(--rose);border:1px solid rgba(244,63,94,.3);border-radius:10px;font-family:'Syne',sans-serif;font-size:13px;font-weight:700;cursor:pointer;}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.a-stat{background:var(--card);border:1px solid rgba(139,92,246,.15);border-radius:var(--r-sm);padding:18px;text-align:center;}
+.a-stat-num{font-family:'Bebas Neue',sans-serif;font-size:32px;color:#c084fc;letter-spacing:2px;}
+.a-stat-lbl{font-size:11px;color:var(--muted);margin-top:4px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;}
+.bnav{position:fixed;bottom:0;left:0;right:0;height:var(--nav);background:rgba(8,15,26,.95);backdrop-filter:blur(20px);display:flex;align-items:center;border-top:1px solid var(--border);z-index:100;}
+.n-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;padding:8px 0;}
+.n-ic{font-size:20px;transition:transform .2s;}
+.n-lbl{font-size:9px;font-weight:700;color:var(--muted);letter-spacing:.5px;text-transform:uppercase;}
+.n-item.active .n-lbl{color:var(--cyan);}
+.n-item.active .n-ic{transform:scale(1.2);}
+.toast{position:fixed;top:64px;left:50%;transform:translateX(-50%) translateY(-20px);background:var(--card2);border:1px solid var(--border);color:var(--text);padding:13px 22px;border-radius:14px;font-size:13px;font-weight:600;opacity:0;pointer-events:none;z-index:9999;transition:all .3s;white-space:nowrap;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+.spinner{text-align:center;padding:48px;}
+.spin{display:inline-block;width:32px;height:32px;border:2px solid var(--border);border-top-color:var(--cyan);border-radius:50%;animation:spin .7s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+.empty{text-align:center;padding:48px 20px;color:var(--muted);font-size:14px;line-height:1.8;}
+/* ── SPLASH 2 PAGES ── */
+#splash{position:fixed;inset:0;z-index:9999;background:#0f1d2b;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .6s ease,transform .6s ease;}
+#splash.hide{opacity:0;transform:scale(1.04);pointer-events:none;}
+
+/* PAGE 1 — Logo */
+#splash-p1{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;opacity:0;animation:sp1-in .7s .1s cubic-bezier(.16,1,.3,1) forwards;}
+@keyframes sp1-in{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+.sp-bg-ring{position:absolute;width:320px;height:320px;border-radius:50%;border:1px solid rgba(0,212,255,.07);animation:sp-ring-pulse 3s ease-in-out infinite;}
+.sp-bg-ring:nth-child(2){width:220px;height:220px;border-color:rgba(0,212,255,.11);animation-delay:.4s;}
+.sp-bg-ring:nth-child(3){width:140px;height:140px;border-color:rgba(0,212,255,.16);animation-delay:.8s;}
+@keyframes sp-ring-pulse{0%,100%{transform:scale(1);opacity:.6}50%{transform:scale(1.04);opacity:1}}
+.sp-logo-wrap{position:relative;z-index:1;width:130px;height:130px;border-radius:32px;background:rgba(255,255,255,.97);border:1px solid rgba(0,212,255,.3);display:flex;align-items:center;justify-content:center;margin-bottom:24px;box-shadow:0 0 50px rgba(0,212,255,.18),0 0 100px rgba(0,212,255,.08),inset 0 0 20px rgba(0,212,255,.03);animation:float 3s ease-in-out infinite;}
+.sp-logo-wrap svg{width:100px;height:100px;}
+.sp-name{font-family:'Bebas Neue',sans-serif;font-size:52px;color:#fff;letter-spacing:6px;line-height:1;position:relative;z-index:1;}
+.sp-name span{background:linear-gradient(90deg,#00d4ff,#34d399);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.sp-tagline{font-size:11px;color:rgba(107,139,164,.8);letter-spacing:3px;text-transform:uppercase;margin-top:8px;position:relative;z-index:1;}
+/* Auth logo */
+.auth-logo-svg{width:70px;height:70px;background:#fff;border-radius:20px;padding:8px;box-shadow:0 4px 24px rgba(0,212,255,.15);margin-bottom:10px;}
+/* Hero logo inline */
+.hero-logo-svg{width:32px;height:32px;background:#fff;border-radius:8px;padding:3px;flex-shrink:0;}
+/* Nav logo */
+.nav-logo-svg{width:26px;height:26px;background:#fff;border-radius:6px;padding:2px;}
+
+/* PAGE 2 — Phrase d'accroche */
+#splash-p2{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px;opacity:0;pointer-events:none;}
+#splash-p2.show{animation:sp2-in .8s cubic-bezier(.16,1,.3,1) forwards;pointer-events:all;}
+@keyframes sp2-in{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.sp2-kicker{font-size:11px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--cyan);margin-bottom:24px;display:flex;align-items:center;gap:8px;opacity:0;animation:fadeIn .5s .2s forwards;}
+.sp2-kicker::before,.sp2-kicker::after{content:'';flex:1;height:1px;background:rgba(0,212,255,.2);}
+.sp2-phrase{font-family:'Bebas Neue',sans-serif;font-size:clamp(28px,6vw,44px);line-height:1.15;text-align:center;max-width:480px;color:#fff;letter-spacing:1px;}
+.sp2-phrase .w{display:inline-block;opacity:0;transform:translateY(16px);animation:word-in .5s cubic-bezier(.16,1,.3,1) forwards;}
+.sp2-phrase .hl{color:var(--cyan);}
+.sp2-phrase .hl2{color:#34d399;}
+.sp2-phrase .hl3{color:var(--amber);}
+.sp2-dots{display:flex;gap:8px;margin-top:36px;opacity:0;animation:fadeIn .5s 1.8s forwards;}
+.sp2-dot{width:6px;height:6px;border-radius:50%;background:rgba(0,212,255,.3);}
+.sp2-dot.active{background:var(--cyan);box-shadow:0 0 8px var(--cyan);}
+@keyframes word-in{to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{to{opacity:1}}
+
+/* LOADER (pendant vérification session Firebase) */
+#session-loader{position:fixed;inset:0;z-index:8888;background:#0f1d2b;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px;}
+#session-loader.hide{opacity:0;pointer-events:none;transition:opacity .4s;}
+.sl-ring{width:40px;height:40px;border-radius:50%;border:2px solid rgba(0,212,255,.1);border-top-color:var(--cyan);animation:sl-spin 1s linear infinite;}
+@keyframes sl-spin{to{transform:rotate(360deg)}}
+.sl-label{font-size:11px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;}
+.notif-btn{position:relative;background:rgba(255,255,255,.06);border:1px solid var(--border);border-radius:10px;padding:8px 12px;color:var(--text);font-size:18px;cursor:pointer;line-height:1;transition:background .2s;}
+.notif-btn:active{background:rgba(0,212,255,.1);}
+.notif-badge{position:absolute;top:-6px;right:-6px;background:var(--rose);color:#fff;font-size:10px;font-weight:800;min-width:18px;height:18px;border-radius:9px;display:flex;align-items:center;justify-content:center;padding:0 4px;border:2px solid var(--bg);animation:notif-pop .3s ease;pointer-events:none;}
+.notif-badge.hidden{display:none;}
+@keyframes notif-pop{0%{transform:scale(0)}70%{transform:scale(1.2)}100%{transform:scale(1)}}
+.notif-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:4999;opacity:0;pointer-events:none;transition:opacity .3s;}
+.notif-overlay.open{opacity:1;pointer-events:all;}
+.notif-panel{position:fixed;top:0;right:0;width:min(360px,100vw);height:100vh;background:var(--bg2);border-left:1px solid var(--border);z-index:5000;transform:translateX(100%);transition:transform .3s cubic-bezier(.4,0,.2,1);display:flex;flex-direction:column;overflow:hidden;}
+.notif-panel.open{transform:translateX(0);}
+.notif-hdr{padding:52px 20px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);flex-shrink:0;}
+.notif-hdr-title{font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--cyan);letter-spacing:2px;}
+.notif-hdr-actions{display:flex;gap:8px;align-items:center;}
+.notif-mark-all{font-size:11px;font-weight:700;color:var(--muted);background:transparent;border:1px solid var(--border);border-radius:20px;padding:5px 12px;cursor:pointer;font-family:'DM Sans',sans-serif;}
+.notif-mark-all:hover{color:var(--cyan);border-color:rgba(0,212,255,.4);}
+.notif-close{background:rgba(255,255,255,.06);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:20px;width:34px;height:34px;display:flex;align-items:center;justify-content:center;cursor:pointer;}
+.notif-list{flex:1;overflow-y:auto;padding:6px 0;}
+.notif-list::-webkit-scrollbar{width:3px;}
+.notif-list::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:4px;}
+.notif-item{display:flex;gap:14px;padding:14px 20px;cursor:pointer;transition:background .15s;border-bottom:1px solid rgba(255,255,255,.04);position:relative;}
+.notif-item:active{background:rgba(255,255,255,.03);}
+.notif-item.unread{background:rgba(0,212,255,.035);}
+.notif-item.unread::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--cyan);border-radius:0 2px 2px 0;}
+.notif-ic{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+.notif-ic.approved{background:rgba(13,148,136,.15);}
+.notif-ic.rejected{background:rgba(244,63,94,.12);}
+.notif-ic.info{background:rgba(0,212,255,.1);}
+.notif-ic.like{background:rgba(244,63,94,.1);}
+.notif-ic.job{background:rgba(245,158,11,.1);}
+.notif-body{flex:1;min-width:0;}
+.notif-msg{font-size:13px;color:var(--text);line-height:1.5;margin-bottom:3px;}
+.notif-msg strong{color:var(--cyan);}
+.notif-time{font-size:11px;color:var(--muted);}
+.notif-empty{text-align:center;padding:60px 24px;color:var(--muted);}
+.notif-empty-ic{font-size:44px;margin-bottom:14px;}
+.notif-empty-txt{font-size:13px;line-height:1.8;}
+
+/* ── PROFIL REFONDU ── */
+.prof-hero{background:linear-gradient(160deg,#0f1d2b 0%,#162840 40%,#1a3050 100%);padding:54px 20px 28px;text-align:center;border-bottom:1px solid var(--border);position:relative;overflow:hidden;}
+.prof-hero::before{content:'';position:absolute;top:-60px;left:50%;transform:translateX(-50%);width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(0,212,255,.08),transparent 70%);pointer-events:none;}
+.prof-av-wrap{position:relative;width:96px;height:96px;margin:0 auto 16px;}
+.prof-av-ring{position:absolute;inset:-4px;border-radius:50%;background:conic-gradient(#00d4ff,#0d9488,#00d4ff);animation:av-spin 4s linear infinite;opacity:.9;}
+.prof-av-ring::before{content:'';position:absolute;inset:3px;border-radius:50%;background:linear-gradient(160deg,#0f1d2b,#162840);}
+@keyframes av-spin{to{transform:rotate(360deg)}}
+.prof-av{width:96px;height:96px;border-radius:50%;background:linear-gradient(135deg,#1c2e45,#223450);display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:40px;color:var(--cyan);position:relative;z-index:1;}
+.prof-name{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:#fff;letter-spacing:.5px;margin-bottom:4px;}
+.prof-pseudo{font-family:'Bebas Neue',sans-serif;font-size:16px;color:var(--cyan);letter-spacing:3px;margin-bottom:4px;opacity:.8;}
+.prof-role-txt{font-size:13px;color:var(--muted);margin-bottom:14px;}
+.prof-status-badge{display:inline-flex;align-items:center;gap:7px;background:rgba(13,148,136,.12);border:1px solid rgba(13,148,136,.35);border-radius:20px;padding:6px 16px;font-size:12px;font-weight:700;color:#34d399;}
+.prof-status-dot{width:7px;height:7px;border-radius:50%;background:#34d399;box-shadow:0 0 8px #34d399;animation:blink 2s infinite;}
+/* STATS ROW */
+.prof-stats-row{display:flex;align-items:center;background:var(--card);border-bottom:1px solid var(--border);padding:0;}
+.prof-stat-box{flex:1;padding:18px 10px;text-align:center;}
+.prof-stat-sep{width:1px;height:40px;background:var(--border);}
+.prof-stat-num{font-family:'Bebas Neue',sans-serif;font-size:28px;color:var(--cyan);letter-spacing:2px;line-height:1;}
+.prof-stat-lbl{font-size:10px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-top:3px;}
+/* SECTION TITLE */
+.prof-section-title{font-family:'Bebas Neue',sans-serif;font-size:13px;color:var(--muted);letter-spacing:3px;padding:18px 20px 8px;text-transform:uppercase;}
+/* MENU ITEMS */
+.m-ic-wrap{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+.m-ic-blue{background:rgba(0,212,255,.1);}
+.m-ic-teal{background:rgba(13,148,136,.12);}
+.m-ic-amber{background:rgba(245,158,11,.1);}
+.m-ic-violet{background:rgba(139,92,246,.1);}
+.m-ic-rose{background:rgba(244,63,94,.1);}
+.m-ic-muted{background:rgba(255,255,255,.05);}
+/* SUB-PANELS (my posts, favoris, cv, infos) */
+.sub-panel{position:absolute;inset:0;background:var(--bg);z-index:10;transform:translateX(100%);transition:transform .3s cubic-bezier(.4,0,.2,1);overflow-y:auto;}
+.sub-panel.open{transform:translateX(0);}
+.sub-panel-hdr{padding:54px 20px 16px;background:var(--grad2);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;flex-shrink:0;position:sticky;top:0;z-index:5;}
+.sub-back{background:transparent;border:1px solid var(--border);border-radius:10px;color:var(--muted);padding:8px 14px;font-size:13px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;white-space:nowrap;}
+.sub-panel-title{font-family:'Bebas Neue',sans-serif;font-size:20px;color:var(--cyan);letter-spacing:2px;}
+/* SAVE BUTTON in forum posts */
+.post-save{background:transparent;border:none;font-size:16px;cursor:pointer;padding:6px 8px;border-radius:8px;transition:transform .15s;color:var(--muted);}
+.post-save:active{transform:scale(.85);}
+.post-save.saved{color:var(--amber);}
+/* Favoris card */
+.fav-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:16px;position:relative;}
+.fav-remove{position:absolute;top:12px;right:12px;background:rgba(244,63,94,.1);border:none;border-radius:8px;color:var(--rose);font-size:13px;cursor:pointer;padding:5px 10px;font-weight:700;}
+</style>
+</head>
+<body>
+
+<!-- SESSION LOADER (Firebase vérifie si l'utilisateur est déjà connecté) -->
+<div id="session-loader">
+  <div class="sl-ring"></div>
+  <div class="sl-label">Connexion en cours…</div>
+</div>
+
+<!-- SPLASH PAGE 1 : Logo + Nom -->
+<div id="splash">
+  <div id="splash-p1">
+    <div class="sp-bg-ring"></div>
+    <div class="sp-bg-ring"></div>
+    <div class="sp-bg-ring"></div>
+    <div class="sp-logo-wrap"><svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><path d="M80 70 L65 130 Q60 155 80 165 Q100 175 120 165 Q140 155 135 130 L120 70 Z" fill="none" stroke="#1a4fa0" stroke-width="6" stroke-linejoin="round"/><rect x="83" y="45" width="34" height="26" rx="4" fill="none" stroke="#1a4fa0" stroke-width="6"/><line x1="77" y1="45" x2="123" y2="45" stroke="#1a4fa0" stroke-width="6" stroke-linecap="round"/><path d="M72 135 Q68 155 80 165 Q100 175 120 165 Q132 155 128 135 Z" fill="#e8f4ff" opacity="0.5"/><circle cx="101" cy="120" r="9" fill="#1a4fa0"/><path d="M87 148 Q88 128 101 125 Q114 128 115 148 Z" fill="#1a4fa0"/><circle cx="80" cy="128" r="7" fill="#0d9488"/><path d="M70 150 Q71 135 80 132 Q89 135 90 150 Z" fill="#0d9488"/><circle cx="122" cy="128" r="7" fill="#0d9488"/><path d="M112 150 Q113 135 122 132 Q131 135 132 150 Z" fill="#0d9488"/><circle cx="45" cy="50" r="7" fill="#1a4fa0"/><circle cx="25" cy="30" r="5" fill="#0d9488"/><circle cx="62" cy="25" r="5" fill="#0d9488"/><circle cx="30" cy="65" r="5" fill="#1a4fa0"/><line x1="45" y1="50" x2="25" y2="30" stroke="#1a4fa0" stroke-width="2.5"/><line x1="45" y1="50" x2="62" y2="25" stroke="#1a4fa0" stroke-width="2.5"/><line x1="45" y1="50" x2="30" y2="65" stroke="#1a4fa0" stroke-width="2.5"/><line x1="45" y1="50" x2="80" y2="60" stroke="#1a4fa0" stroke-width="2.5" opacity="0.5"/><circle cx="155" cy="50" r="7" fill="#1a4fa0"/><circle cx="175" cy="30" r="5" fill="#0d9488"/><circle cx="138" cy="25" r="5" fill="#0d9488"/><circle cx="170" cy="65" r="5" fill="#1a4fa0"/><line x1="155" y1="50" x2="175" y2="30" stroke="#1a4fa0" stroke-width="2.5"/><line x1="155" y1="50" x2="138" y2="25" stroke="#1a4fa0" stroke-width="2.5"/><line x1="155" y1="50" x2="170" y2="65" stroke="#1a4fa0" stroke-width="2.5"/><line x1="155" y1="50" x2="120" y2="60" stroke="#1a4fa0" stroke-width="2.5" opacity="0.5"/></svg></div>
+    <div class="sp-name">LAB<span>CONNECT</span></div>
+    <div class="sp-tagline">Réseau des Pros · Biologie Médicale</div>
+  </div>
+
+  <!-- SPLASH PAGE 2 : Phrase d'accroche -->
+  <div id="splash-p2">
+    <div class="sp2-kicker">Notre mission</div>
+    <div class="sp2-phrase" id="sp2-words"></div>
+    <div class="sp2-dots">
+      <div class="sp2-dot active"></div>
+      <div class="sp2-dot"></div>
+    </div>
+  </div>
+</div>
+
+<div id="pending-screen" class="util-scr">
+  <div class="status-icon">⏳</div>
+  <div class="status-badge">INSCRIPTION EN ATTENTE</div>
+  <div class="status-title">Merci pour votre inscription !</div>
+  <div class="status-text">Votre demande sera traitée dans les <strong>24 heures</strong> prochaines par notre équipe.</div>
+  <button class="status-btn" onclick="doLogout()">🚪 Se déconnecter</button>
+</div>
+
+<div id="rejected-screen" class="util-scr">
+  <div class="status-icon">❌</div>
+  <div class="status-title">Demande refusée</div>
+  <div class="status-text">Votre demande n'a pas été approuvée. Contactez l'administrateur.</div>
+  <button class="status-btn" onclick="doLogout()">🚪 Se déconnecter</button>
+</div>
+
+<div id="deleted-screen" class="util-scr">
+  <div class="status-icon">🔒</div>
+  <div class="status-badge">COMPTE BLOQUÉ</div>
+  <div class="status-title">Accès suspendu</div>
+  <div class="status-text">Votre compte a été temporairement bloqué par l'administrateur. Vous pouvez demander une restauration ou contacter <strong>jamalilabo@gmail.com</strong></div>
+  <button class="status-btn" id="restore-req-btn" onclick="requestRestore()" style="background:linear-gradient(135deg,#00d4ff,#0d9488);color:#000;border:none;font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:2px;margin-bottom:12px;">📩 DEMANDER LA RESTAURATION</button>
+  <button class="status-btn" onclick="doLogout()">🚪 Se déconnecter</button>
+</div>
+
+<div id="auth-screen">
+  <div class="auth-bg"></div>
+  <div class="auth-wrap">
+    <div class="auth-brand">
+      <div class="auth-brand-icon"><svg class="auth-logo-svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><path d="M80 70 L65 130 Q60 155 80 165 Q100 175 120 165 Q140 155 135 130 L120 70 Z" fill="none" stroke="#1a4fa0" stroke-width="6" stroke-linejoin="round"/><rect x="83" y="45" width="34" height="26" rx="4" fill="none" stroke="#1a4fa0" stroke-width="6"/><line x1="77" y1="45" x2="123" y2="45" stroke="#1a4fa0" stroke-width="6" stroke-linecap="round"/><path d="M72 135 Q68 155 80 165 Q100 175 120 165 Q132 155 128 135 Z" fill="#e8f4ff" opacity="0.5"/><circle cx="101" cy="120" r="9" fill="#1a4fa0"/><path d="M87 148 Q88 128 101 125 Q114 128 115 148 Z" fill="#1a4fa0"/><circle cx="80" cy="128" r="7" fill="#0d9488"/><path d="M70 150 Q71 135 80 132 Q89 135 90 150 Z" fill="#0d9488"/><circle cx="122" cy="128" r="7" fill="#0d9488"/><path d="M112 150 Q113 135 122 132 Q131 135 132 150 Z" fill="#0d9488"/><circle cx="45" cy="50" r="7" fill="#1a4fa0"/><circle cx="25" cy="30" r="5" fill="#0d9488"/><circle cx="62" cy="25" r="5" fill="#0d9488"/><circle cx="30" cy="65" r="5" fill="#1a4fa0"/><line x1="45" y1="50" x2="25" y2="30" stroke="#1a4fa0" stroke-width="2.5"/><line x1="45" y1="50" x2="62" y2="25" stroke="#1a4fa0" stroke-width="2.5"/><line x1="45" y1="50" x2="30" y2="65" stroke="#1a4fa0" stroke-width="2.5"/><line x1="45" y1="50" x2="80" y2="60" stroke="#1a4fa0" stroke-width="2.5" opacity="0.5"/><circle cx="155" cy="50" r="7" fill="#1a4fa0"/><circle cx="175" cy="30" r="5" fill="#0d9488"/><circle cx="138" cy="25" r="5" fill="#0d9488"/><circle cx="170" cy="65" r="5" fill="#1a4fa0"/><line x1="155" y1="50" x2="175" y2="30" stroke="#1a4fa0" stroke-width="2.5"/><line x1="155" y1="50" x2="138" y2="25" stroke="#1a4fa0" stroke-width="2.5"/><line x1="155" y1="50" x2="170" y2="65" stroke="#1a4fa0" stroke-width="2.5"/><line x1="155" y1="50" x2="120" y2="60" stroke="#1a4fa0" stroke-width="2.5" opacity="0.5"/></svg></div>
+      <div class="auth-brand-name">LABCONNECT</div>
+      <div class="auth-brand-sub">Réseau des Pros · V4.0</div>
+    </div>
+    <div class="auth-box">
+      <div class="auth-tabs">
+        <button class="auth-tab active" onclick="switchTab('login')">Connexion</button>
+        <button class="auth-tab" onclick="switchTab('register')">Inscription</button>
+      </div>
+      <div class="auth-form active" id="form-login">
+        <div class="f-grp"><div class="f-lbl">Email</div><input class="f-inp" type="email" id="l-email" placeholder="votre@email.com"></div>
+        <div class="f-grp"><div class="f-lbl">Mot de passe</div><input class="f-inp" type="password" id="l-pass" placeholder="••••••••"></div>
+        <button class="auth-cta" id="btn-login" onclick="doLogin()">SE CONNECTER</button>
+        <div class="auth-div">── ou ──</div>
+        <button class="public-btn" onclick="showPublic()">👁️ Parcourir sans inscription</button>
+      </div>
+      <div class="auth-form" id="form-register">
+        <div class="f-grp"><div class="f-lbl">Pseudo (visible par tous)</div><input class="f-inp" type="text" id="r-pseudo" placeholder="xxxxxxx"></div>
+        <div class="f-grp"><div class="f-lbl">Nom complet (confidentiel)</div><input class="f-inp" type="text" id="r-nom" placeholder="xxxxxxx"></div>
+        <div class="f-grp"><div class="f-lbl">Email</div><input class="f-inp" type="email" id="r-email" placeholder="votre@email.com"></div>
+        <div class="f-grp"><div class="f-lbl">Mot de passe</div><input class="f-inp" type="password" id="r-pass" placeholder="Min. 6 caractères"></div>
+        <div class="f-grp"><div class="f-lbl">Je suis</div>
+          <select class="f-inp" id="r-role">
+            <option value="">-- Choisir mon rôle --</option>
+            <option>Biologiste médical</option><option>Technicien de laboratoire</option>
+            <option>Préleveur</option><option>Étudiant en biologie médicale</option>
+            <option>Directeur de laboratoire</option><option>Fournisseur de matériel</option>
+          </select>
+        </div>
+        <button class="auth-cta" id="btn-reg" onclick="doRegister()">CRÉER MON COMPTE</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="main-app">
+  <!-- ACCUEIL -->
+  <div class="scr active" id="scr-home">
+    <div class="hero">
+      <div class="hero-top">
+        <div class="hero-brand"><svg class="hero-logo-svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><path d="M80 70 L65 130 Q60 155 80 165 Q100 175 120 165 Q140 155 135 130 L120 70 Z" fill="none" stroke="#1a4fa0" stroke-width="6" stroke-linejoin="round"/><rect x="83" y="45" width="34" height="26" rx="4" fill="none" stroke="#1a4fa0" stroke-width="6"/><line x1="77" y1="45" x2="123" y2="45" stroke="#1a4fa0" stroke-width="6" stroke-linecap="round"/><path d="M72 135 Q68 155 80 165 Q100 175 120 165 Q132 155 128 135 Z" fill="#e8f4ff" opacity="0.5"/><circle cx="101" cy="120" r="9" fill="#1a4fa0"/><path d="M87 148 Q88 128 101 125 Q114 128 115 148 Z" fill="#1a4fa0"/><circle cx="80" cy="128" r="7" fill="#0d9488"/><path d="M70 150 Q71 135 80 132 Q89 135 90 150 Z" fill="#0d9488"/><circle cx="122" cy="128" r="7" fill="#0d9488"/><path d="M112 150 Q113 135 122 132 Q131 135 132 150 Z" fill="#0d9488"/><circle cx="45" cy="50" r="7" fill="#1a4fa0"/><circle cx="25" cy="30" r="5" fill="#0d9488"/><circle cx="62" cy="25" r="5" fill="#0d9488"/><circle cx="30" cy="65" r="5" fill="#1a4fa0"/><line x1="45" y1="50" x2="25" y2="30" stroke="#1a4fa0" stroke-width="2.5"/><line x1="45" y1="50" x2="62" y2="25" stroke="#1a4fa0" stroke-width="2.5"/><line x1="45" y1="50" x2="30" y2="65" stroke="#1a4fa0" stroke-width="2.5"/><line x1="45" y1="50" x2="80" y2="60" stroke="#1a4fa0" stroke-width="2.5" opacity="0.5"/><circle cx="155" cy="50" r="7" fill="#1a4fa0"/><circle cx="175" cy="30" r="5" fill="#0d9488"/><circle cx="138" cy="25" r="5" fill="#0d9488"/><circle cx="170" cy="65" r="5" fill="#1a4fa0"/><line x1="155" y1="50" x2="175" y2="30" stroke="#1a4fa0" stroke-width="2.5"/><line x1="155" y1="50" x2="138" y2="25" stroke="#1a4fa0" stroke-width="2.5"/><line x1="155" y1="50" x2="170" y2="65" stroke="#1a4fa0" stroke-width="2.5"/><line x1="155" y1="50" x2="120" y2="60" stroke="#1a4fa0" stroke-width="2.5" opacity="0.5"/></svg><div><div class="hero-bname">LABCONNECT</div><div class="hero-bsub">RÉSEAU DES PROS</div></div></div>
+        <div class="hero-actions" style="display:flex;gap:8px;align-items:center;"><button class="notif-btn" id="notif-btn" onclick="toggleNotifPanel()" style="display:none" title="Notifications">🔔<span class="notif-badge hidden" id="notif-badge">0</span></button><button class="hero-btn" id="auth-btn" onclick="handleAuthBtn()">Connexion</button></div>
+      </div>
+      <div class="hero-content">
+        <div class="hero-tag"><div class="htag-dot"></div>PRO NETWORK V4.0</div>
+        <div class="hero-title">L'EXCELLENCE DU<br><span>LABORATOIRE</span><br>AU BOUT DES DOIGTS.</div>
+        <div class="hero-sub">La plateforme tout-en-un pour les techniciens, biologistes et étudiants.</div>
+        <div class="hero-pseudo" id="hdr-pseudo">LABCONNECT</div>
+        <div class="hero-btns">
+          <button class="hero-cta" onclick="go('forum')">PARCOURIR LE FORUM</button>
+          <button class="hero-urg" onclick="go('urgence')">🚨 URGENCE</button>
+        </div>
+      </div>
+    </div>
+    <div class="stats-row">
+      <div class="stat-box"><div class="stat-num">∞</div><div class="stat-lbl">Articles</div></div>
+      <div class="stat-box"><div class="stat-num">∞</div><div class="stat-lbl">Membres</div></div>
+      <div class="stat-box"><div class="stat-num">∞</div><div class="stat-lbl">Offres</div></div>
+    </div>
+    <div class="sec">FONCTIONNALITÉS</div>
+    <div class="feat-grid">
+      <div class="feat c1" onclick="go('protocoles')"><div class="feat-ic">📋</div><div class="feat-name">Protocoles</div><div class="feat-desc">Procédures standardisées pas à pas</div><span class="feat-badge">NOUVEAU</span></div>
+      <div class="feat c6" onclick="go('urgence')"><div class="feat-ic">🚨</div><div class="feat-name">Urgence Labo</div><div class="feat-desc">Fiches réflexes situations critiques</div></div>
+      <div class="feat c1" onclick="go('calculateurs')"><div class="feat-ic">🧮</div><div class="feat-name">Calculateurs</div><div class="feat-desc">Calcium, LDL, dilutions, IMC…</div><span class="feat-badge">HORS LIGNE</span></div>
+      <div class="feat c2" onclick="go('forum')"><div class="feat-ic">💬</div><div class="feat-name">Forum</div><div class="feat-desc">Articles, PDF, discussions</div></div>
+      <div class="feat c3" onclick="go('jobs')"><div class="feat-ic">💼</div><div class="feat-name">Recrutement</div><div class="feat-desc">Offres d'emploi & CV</div></div>
+      <div class="feat c5" onclick="go('profile')"><div class="feat-ic">👤</div><div class="feat-name">Mon Profil</div><div class="feat-desc">CV, badges, certifications</div></div>
+    </div>
+    <div class="sec">ÉVÉNEMENTS</div>
+    <div class="hscroll">
+      <div class="ev-card"><div class="ev-top"><div class="ev-day">14</div><div class="ev-month">Juin 2025</div></div><div class="ev-info"><div class="ev-title">Congrès National Biologie</div><div class="ev-loc">📍 Alger</div><span class="ev-tag">Congrès</span></div></div>
+      <div class="ev-card"><div class="ev-top"><div class="ev-day">22</div><div class="ev-month">Juin 2025</div></div><div class="ev-info"><div class="ev-title">Webinaire Hématologie</div><div class="ev-loc">💻 En ligne</div><span class="ev-tag">Webinaire</span></div></div>
+      <div class="ev-card"><div class="ev-top"><div class="ev-day">5</div><div class="ev-month">Juil 2025</div></div><div class="ev-info"><div class="ev-title">Formation POCT</div><div class="ev-loc">📍 Oran</div><span class="ev-tag">Formation</span></div></div>
+    </div>
+    <div style="height:16px"></div>
+  </div>
+
+  <!-- URGENCE -->
+  <div class="scr" id="scr-urgence">
+    <div class="urg-header">
+      <div class="urg-row"><div class="urg-pulse"></div><div class="urg-title">MODE URGENCE LABO</div></div>
+      <div class="urg-sub">Fiches réflexes pour situations critiques</div>
+    </div>
+    <div class="urg-grid">
+      <div class="urg-card" onclick="showUrg('panne')"><div class="urg-cicon">⚙️</div><div class="urg-ctitle">Panne automate</div><div class="urg-cdesc">Procédure de secours immédiate</div></div>
+      <div class="urg-card" onclick="showUrg('electric')"><div class="urg-cicon">⚡</div><div class="urg-ctitle">Coupure courant</div><div class="urg-cdesc">Sécurisation des échantillons</div></div>
+      <div class="urg-card" onclick="showUrg('reactif')"><div class="urg-cicon">🧪</div><div class="urg-ctitle">Réactif périmé</div><div class="urg-cdesc">Validation et remplacement</div></div>
+      <div class="urg-card" onclick="showUrg('hemolys')"><div class="urg-cicon">🩸</div><div class="urg-ctitle">Échantillon hémolysé</div><div class="urg-cdesc">Conduite à tenir</div></div>
+      <div class="urg-card" onclick="showUrg('critique')"><div class="urg-cicon">🚨</div><div class="urg-ctitle">Résultat critique</div><div class="urg-cdesc">Alerte et traçabilité</div></div>
+      <div class="urg-card" onclick="showUrg('prelevement')"><div class="urg-cicon">💉</div><div class="urg-ctitle">Erreur prélèvement</div><div class="urg-cdesc">Actions immédiates</div></div>
+    </div>
+    <div id="urg-detail" class="urg-detail"></div>
+    <div style="height:16px"></div>
+  </div>
+
+  <!-- PROTOCOLES -->
+  <div class="scr" id="scr-protocoles">
+    <div class="proto-hdr">
+      <div class="proto-htitle">PROTOCOLES TECHNIQUES</div>
+      <div class="proto-hsub">Procédures standardisées et validées</div>
+    </div>
+    <div class="proto-search"><span>🔍</span><input type="text" placeholder="Rechercher un test, une méthode…" oninput="filterProtos(this.value)"></div>
+    <div class="proto-cats">
+      <div class="p-cat active" onclick="filterProtoCat(this,'Tous')">Tous</div>
+      <div class="p-cat" onclick="filterProtoCat(this,'Hématologie')">Hématologie</div>
+      <div class="p-cat" onclick="filterProtoCat(this,'Biochimie')">Biochimie</div>
+      <div class="p-cat" onclick="filterProtoCat(this,'Microbiologie')">Microbiologie</div>
+      <div class="p-cat" onclick="filterProtoCat(this,'Immunologie')">Immunologie</div>
+      <div class="p-cat" onclick="filterProtoCat(this,'Parasitologie')">Parasitologie</div>
+    </div>
+    <div class="proto-list" id="proto-list"></div>
+  </div>
+
+  <!-- CALCULATEURS -->
+  <div class="scr" id="scr-calculateurs">
+    <div class="hero" style="padding-bottom:20px">
+      <div class="hero-top"><div class="hero-brand"><div class="hero-dot"></div><div><div class="hero-bname">CALCULATEURS</div><div class="hero-bsub">OUTILS CLINIQUES · HORS LIGNE</div></div></div></div>
+    </div>
+    <div class="calc-list" id="calc-list"></div>
+  </div>
+
+  <!-- FORUM -->
+  <div class="scr" id="scr-forum">
+    <div class="hero" style="padding-bottom:20px">
+      <div class="hero-top"><div class="hero-brand"><div class="hero-dot"></div><div><div class="hero-bname">FORUM</div><div class="hero-bsub">COMMUNAUTÉ</div></div></div></div>
+    </div>
+    <div class="sec" style="padding-top:16px">DISCUSSIONS <a onclick="toggleForm('post-form')">✏️ PUBLIER</a></div>
+    <div id="post-form" style="display:none">
+      <div class="pub-wrap"><div class="pub-box">
+        <div class="pub-title">✏️ NOUVEL ARTICLE</div>
+        <div class="p-field"><div class="p-lbl">Titre *</div><input class="p-inp" id="p-titre" placeholder="Titre de votre article…"></div>
+        <div class="p-field"><div class="p-lbl">Catégorie</div>
+          <select class="p-inp" id="p-cat">
+            <option>Biochimie</option><option>Hématologie</option><option>Microbiologie</option><option>Immunologie</option><option>Matériel</option><option>Général</option>
+          </select>
+        </div>
+        <div class="p-field"><div class="p-lbl">Contenu *</div><textarea class="p-inp" id="p-contenu" placeholder="Partagez vos connaissances…"></textarea></div>
+        <div class="p-field">
+          <div class="p-lbl">PDF (optionnel)</div>
+          <div class="file-drop" onclick="document.getElementById('p-pdf').click()">
+            <span>📎</span><span class="file-lbl" id="pdf-lbl">📎 Joindre un PDF</span>
+            <input type="file" id="p-pdf" accept=".pdf" onchange="document.getElementById('pdf-lbl').textContent=this.files[0]?.name||'📎 Joindre un PDF'">
+          </div>
+        </div>
+        <button class="p-btn" id="btn-post" onclick="publishPost()">PUBLIER →</button>
+      </div></div>
+    </div>
+    <div class="forum-cats">
+      <div class="f-cat active" onclick="fCat(this)">Tout</div>
+      <div class="f-cat" onclick="fCat(this)">Biochimie</div>
+      <div class="f-cat" onclick="fCat(this)">Hématologie</div>
+      <div class="f-cat" onclick="fCat(this)">Microbiologie</div>
+      <div class="f-cat" onclick="fCat(this)">Matériel</div>
+    </div>
+    <div class="posts-list" id="posts-list"><div class="spinner"><div class="spin"></div></div></div>
+  </div>
+
+  <!-- JOBS -->
+  <div class="scr" id="scr-jobs">
+    <div class="hero" style="padding-bottom:20px">
+      <div class="hero-top"><div class="hero-brand"><div class="hero-dot"></div><div><div class="hero-bname">RECRUTEMENT</div><div class="hero-bsub">OFFRES & CARRIÈRE</div></div></div></div>
+    </div>
+    <div class="sec" style="padding-top:16px">OFFRES D'EMPLOI <a onclick="toggleForm('job-form')">+ DÉPOSER</a></div>
+    <div id="job-form" style="display:none">
+      <div class="pub-wrap"><div class="pub-box">
+        <div class="pub-title">💼 DÉPOSER UNE OFFRE</div>
+        <div class="p-field"><div class="p-lbl">Intitulé *</div><input class="p-inp" id="j-titre" placeholder="Biologiste, Technicien…"></div>
+        <div class="p-field"><div class="p-lbl">Structure *</div><input class="p-inp" id="j-struct" placeholder="CHU, Clinique, Labo privé…"></div>
+        <div class="p-field"><div class="p-lbl">Ville *</div><input class="p-inp" id="j-ville" placeholder="Alger, Oran, Constantine…"></div>
+        <div class="p-field"><div class="p-lbl">Type</div><select class="p-inp" id="j-type"><option>CDI</option><option>CDD</option><option>Stage</option><option>Vacataire</option></select></div>
+        <div class="p-field"><div class="p-lbl">Description</div><textarea class="p-inp" id="j-desc" placeholder="Missions, profil recherché…"></textarea></div>
+        <button class="p-btn" id="btn-job" onclick="publishJob()">PUBLIER L'OFFRE →</button>
+      </div></div>
+    </div>
+    <div class="job-filters"><div class="j-filter active">Tous</div><div class="j-filter">CDI</div><div class="j-filter">CDD</div><div class="j-filter">Stage</div></div>
+    <div class="jobs-list" id="jobs-list"><div class="spinner"><div class="spin"></div></div></div>
+  </div>
+
+  <!-- PROFIL -->
+  <div class="scr" id="scr-profile">
+    <!-- CARTE D'IDENTITÉ -->
+    <div class="prof-hero">
+      <div class="prof-av-wrap">
+        <div class="prof-av-ring"></div>
+        <div class="prof-av" id="prof-av">?</div>
+      </div>
+      <div class="prof-name" id="prof-nom-complet">Membre</div>
+      <div class="prof-pseudo" id="prof-pseudo">PSEUDO</div>
+      <div class="prof-role-txt" id="prof-role">Rôle professionnel</div>
+      <div class="prof-status-badge" id="prof-status-badge"><span class="prof-status-dot"></span> Membre actif</div>
+    </div>
+
+    <!-- COMPTEURS -->
+    <div class="prof-stats-row">
+      <div class="prof-stat-box">
+        <div class="prof-stat-num" id="stat-publications">0</div>
+        <div class="prof-stat-lbl">Publications</div>
+      </div>
+      <div class="prof-stat-sep"></div>
+      <div class="prof-stat-box">
+        <div class="prof-stat-num" id="stat-reponses">0</div>
+        <div class="prof-stat-lbl">Réponses</div>
+      </div>
+      <div class="prof-stat-sep"></div>
+      <div class="prof-stat-box">
+        <div class="prof-stat-num" id="stat-badges">0</div>
+        <div class="prof-stat-lbl">Badges</div>
+      </div>
+    </div>
+
+    <!-- MENU OPTIONS -->
+    <div class="prof-section-title">MON COMPTE</div>
+    <div class="prof-menu">
+      <div class="m-item" onclick="showProfInfoPanel()">
+        <div class="m-ic-wrap m-ic-blue">👤</div>
+        <div class="m-tx"><div class="m-tit">Informations personnelles</div><div class="m-sub">Email, mot de passe, pseudo</div></div>
+        <div class="m-arr">›</div>
+      </div>
+      <div class="m-item" onclick="showMyPosts()">
+        <div class="m-ic-wrap m-ic-teal">📝</div>
+        <div class="m-tx"><div class="m-tit">Mes publications</div><div class="m-sub">Tous vos articles partagés</div></div>
+        <div class="m-arr">›</div>
+      </div>
+      <div class="m-item" onclick="showMyFavoris()">
+        <div class="m-ic-wrap m-ic-amber">🔖</div>
+        <div class="m-tx"><div class="m-tit">Mes favoris</div><div class="m-sub" id="favoris-count-sub">Articles et protocoles sauvegardés</div></div>
+        <div class="m-arr">›</div>
+      </div>
+      <div class="m-item" onclick="showCVPanel()">
+        <div class="m-ic-wrap m-ic-violet">📄</div>
+        <div class="m-tx"><div class="m-tit">Mon CV</div><div class="m-sub">Déposer ou mettre à jour votre CV</div></div>
+        <div class="m-arr">›</div>
+      </div>
+    </div>
+
+    <div class="prof-section-title" style="margin-top:8px">PARAMÈTRES</div>
+    <div class="prof-menu">
+      <div class="m-item" onclick="toast('Paramètres bientôt disponibles ⚙️')">
+        <div class="m-ic-wrap m-ic-muted">⚙️</div>
+        <div class="m-tx"><div class="m-tit">Paramètres</div><div class="m-sub">Thème, langue, préférences</div></div>
+        <div class="m-arr">›</div>
+      </div>
+      <div class="m-item" onclick="toast('Sécurité bientôt disponible 🔒')">
+        <div class="m-ic-wrap m-ic-muted">🔐</div>
+        <div class="m-tx"><div class="m-tit">Sécurité</div><div class="m-sub">Confidentialité, déconnexion</div></div>
+        <div class="m-arr">›</div>
+      </div>
+      <div class="m-item" onclick="doLogout()">
+        <div class="m-ic-wrap m-ic-rose">🚪</div>
+        <div class="m-tx"><div class="m-tit" style="color:var(--rose)">Se déconnecter</div><div class="m-sub">Fermer la session en cours</div></div>
+        <div class="m-arr" style="color:var(--rose)">›</div>
+      </div>
+    </div>
+    <div style="height:24px"></div>
+
+    <!-- PANEL : MES PUBLICATIONS -->
+    <div class="sub-panel" id="panel-myposts">
+      <div class="sub-panel-hdr">
+        <button class="sub-back" onclick="closeSubPanel('panel-myposts')">← Retour</button>
+        <div class="sub-panel-title">📝 MES PUBLICATIONS</div>
+      </div>
+      <div id="my-posts-list" class="posts-list" style="padding-top:12px"><div class="spinner"><div class="spin"></div></div></div>
+    </div>
+
+    <!-- PANEL : MES FAVORIS -->
+    <div class="sub-panel" id="panel-favoris">
+      <div class="sub-panel-hdr">
+        <button class="sub-back" onclick="closeSubPanel('panel-favoris')">← Retour</button>
+        <div class="sub-panel-title">🔖 MES FAVORIS</div>
+      </div>
+      <div id="my-favoris-list" class="posts-list" style="padding-top:12px"><div class="empty">Aucun favori pour l'instant.</div></div>
+    </div>
+
+    <!-- PANEL : CV -->
+    <div class="sub-panel" id="panel-cv">
+      <div class="sub-panel-hdr">
+        <button class="sub-back" onclick="closeSubPanel('panel-cv')">← Retour</button>
+        <div class="sub-panel-title">📄 MON CV</div>
+      </div>
+      <div style="padding:20px">
+        <div class="cv-box" style="margin:0">
+          <div class="cv-title">📄 DÉPOSER MON CV</div>
+          <div class="p-field">
+            <div class="file-drop" onclick="document.getElementById('cv-file').click()">
+              <span>📄</span><span class="file-lbl" id="cv-lbl">Sélectionner mon CV (PDF)</span>
+              <input type="file" id="cv-file" accept=".pdf" onchange="document.getElementById('cv-lbl').textContent=this.files[0]?.name||'Sélectionner'">
+            </div>
+          </div>
+          <button class="p-btn" id="btn-cv" onclick="uploadCV()">DÉPOSER MON CV →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL : INFOS PERSO -->
+    <div class="sub-panel" id="panel-infos">
+      <div class="sub-panel-hdr">
+        <button class="sub-back" onclick="closeSubPanel('panel-infos')">← Retour</button>
+        <div class="sub-panel-title">👤 INFORMATIONS</div>
+      </div>
+      <div style="padding:20px">
+        <div class="pub-box">
+          <div class="p-field"><div class="p-lbl">Pseudo</div><div class="f-inp" style="background:rgba(255,255,255,.03);cursor:default" id="info-pseudo">—</div></div>
+          <div class="p-field"><div class="p-lbl">Nom complet</div><div class="f-inp" style="background:rgba(255,255,255,.03);cursor:default" id="info-nom">—</div></div>
+          <div class="p-field"><div class="p-lbl">Email</div><div class="f-inp" style="background:rgba(255,255,255,.03);cursor:default" id="info-email">—</div></div>
+          <div class="p-field"><div class="p-lbl">Rôle</div><div class="f-inp" style="background:rgba(255,255,255,.03);cursor:default" id="info-role">—</div></div>
+        </div>
+        <div style="margin-top:14px;font-size:12px;color:var(--muted);text-align:center">Pour modifier vos informations, contactez l'administrateur.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADMIN -->
+  <div class="scr" id="scr-admin">
+    <div class="admin-hdr">
+      <div class="admin-title">⚙️ ADMINISTRATION</div>
+      <div class="admin-sub">Panneau de contrôle — jamalilabo@gmail.com</div>
+    </div>
+    <div class="a-tabs">
+      <div class="a-tab active" onclick="aTab('pending')">⏳ En attente</div>
+      <div class="a-tab" onclick="aTab('users')">👥 Membres</div>
+      <div class="a-tab" onclick="aTab('stats')">📊 Stats</div>
+      <div class="a-tab" onclick="aTab('deleted')">🔒 Bloqués <span id="deleted-count" style="display:none;background:rgba(244,63,94,.2);color:var(--rose);font-size:10px;padding:2px 7px;border-radius:10px;margin-left:4px;">0</span></div>
+    </div>
+    <div class="a-sec active" id="a-pending"><div id="pending-list"><div class="spinner"><div class="spin"></div></div></div></div>
+    <div class="a-sec" id="a-users"><div id="all-users-list"><div class="spinner"><div class="spin"></div></div></div></div>
+    <div class="a-sec" id="a-stats">
+      <div class="stat-grid">
+        <div class="a-stat"><div class="a-stat-num" id="s-users">…</div><div class="a-stat-lbl">Membres</div></div>
+        <div class="a-stat"><div class="a-stat-num" id="s-pending">…</div><div class="a-stat-lbl">En attente</div></div>
+        <div class="a-stat"><div class="a-stat-num" id="s-posts">…</div><div class="a-stat-lbl">Articles</div></div>
+        <div class="a-stat"><div class="a-stat-num" id="s-jobs">…</div><div class="a-stat-lbl">Offres</div></div>
+      </div>
+    </div>
+    <div class="a-sec" id="a-deleted"><div id="deleted-users-list"><div class="spinner"><div class="spin"></div></div></div></div>
+  </div>
+
+  <nav class="bnav">
+    <div class="n-item active" onclick="go('home')" id="nav-home"><div class="n-ic">🏠</div><div class="n-lbl">Accueil</div></div>
+    <div class="n-item" onclick="go('protocoles')" id="nav-protocoles"><div class="n-ic">📋</div><div class="n-lbl">Protocoles</div></div>
+    <div class="n-item" onclick="go('urgence')" id="nav-urgence"><div class="n-ic">🚨</div><div class="n-lbl">Urgence</div></div>
+    <div class="n-item" onclick="go('forum')" id="nav-forum"><div class="n-ic">💬</div><div class="n-lbl">Forum</div></div>
+    <div class="n-item" onclick="go('jobs')" id="nav-jobs"><div class="n-ic">💼</div><div class="n-lbl">Emploi</div></div>
+    <div class="n-item" onclick="go('profile')" id="nav-profile"><div class="n-ic">👤</div><div class="n-lbl">Profil</div></div>
+    <div class="n-item" onclick="go('admin');initAdmin();" id="nav-admin" style="display:none"><div class="n-ic">⚙️</div><div class="n-lbl">Admin</div></div>
+  </nav>
+</div>
+
+<!-- NOTIFICATIONS PANEL -->
+<div class="notif-overlay" id="notif-overlay" onclick="closeNotifPanel()"></div>
+<div class="notif-panel" id="notif-panel">
+  <div class="notif-hdr">
+    <div class="notif-hdr-title">🔔 NOTIFICATIONS</div>
+    <div class="notif-hdr-actions">
+      <button class="notif-mark-all" onclick="markAllRead()">Tout lire</button>
+      <div class="notif-close" onclick="closeNotifPanel()">✕</div>
+    </div>
+  </div>
+  <div class="notif-list" id="notif-list">
+    <div class="notif-empty"><div class="notif-empty-ic">🔔</div><div class="notif-empty-txt">Aucune notification<br>pour le moment.</div></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getFirestore, collection, addDoc, getDocs, doc, setDoc, getDoc, updateDoc, deleteDoc, query, orderBy, where, serverTimestamp, onSnapshot, limit } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const FB = { apiKey:"AIzaSyBCUkVHq-9Gscg7uZkG3TfId9KSncDnbL0", authDomain:"labconnect-25eb7.firebaseapp.com", projectId:"labconnect-25eb7", storageBucket:"labconnect-25eb7.firebasestorage.app", messagingSenderId:"688838833650", appId:"1:688838833650:web:6a2a0511be0957e0e2a76b" };
+const app = initializeApp(FB);
+const auth = getAuth(app);
+// Mémoriser la session jusqu'à déconnexion explicite
+await setPersistence(auth, browserLocalPersistence);
+const db = getFirestore(app);
+const ADMIN = "jamalilabo@gmail.com";
+const CLOUD = "dgqpypmbz";
+const PRESET = "labconnect_unsigned";
+
+const gv = id => document.getElementById(id)?.value?.trim()||'';
+const setHidden = (id, hidden) => { const el=document.getElementById(id); if(el) el.style.display=hidden?'none':(id==='main-app'?'flex':'flex'); };
+const spinner = () => '<div class="spinner"><div class="spin"></div></div>';
+const empty = msg => `<div class="empty">${msg}</div>`;
+const fmtDate = ts => { if(!ts) return 'À l\'instant'; const d=ts.toDate?ts.toDate():new Date(ts),diff=(Date.now()-d)/1000; if(diff<60) return 'Maintenant'; if(diff<3600) return Math.floor(diff/60)+'min'; if(diff<86400) return Math.floor(diff/3600)+'h'; return Math.floor(diff/86400)+'j'; };
+const rColor = s => { const c=['blue','teal','amber','rose','violet']; let h=0; for(let x of(s||'')) h=x.charCodeAt(0)+((h<<5)-h); return c[Math.abs(h)%c.length]; };
+const errMsg = code => ({ 'auth/email-already-in-use':'Email déjà utilisé','auth/invalid-email':'Email invalide','auth/wrong-password':'Mot de passe incorrect','auth/user-not-found':'Utilisateur introuvable','auth/weak-password':'Mot de passe trop faible','auth/invalid-credential':'Email ou mot de passe incorrect' }[code]||'Erreur inconnue');
+const canAct = () => window._u && window._u.status==='approved';
+
+window.toast = msg => { const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(window._tt); window._tt=setTimeout(()=>t.classList.remove('show'),2800); };
+
+// ── NOTIFICATION SYSTEM ──
+let _notifUnsub = null;
+
+async function createNotif(userId, type, message, icon) {
+  try {
+    await addDoc(collection(db, "notifications"), {
+      userId, type, message, icon,
+      read: false,
+      createdAt: serverTimestamp()
+    });
+  } catch(e) { console.warn('Notif error:', e); }
+}
+window.createNotif = createNotif;
+
+function listenNotifs(uid) {
+  if (_notifUnsub) _notifUnsub();
+  const q = query(
+    collection(db, "notifications"),
+    where("userId", "==", uid),
+    orderBy("createdAt", "desc"),
+    limit(30)
+  );
+  _notifUnsub = onSnapshot(q, snap => {
+    const notifs = [];
+    snap.forEach(d => notifs.push({ id: d.id, ...d.data() }));
+    renderNotifList(notifs);
+    const unread = notifs.filter(n => !n.read).length;
+    updateNotifBadge(unread);
+    // Show toast for brand-new unread notifs (added in last 8s)
+    snap.docChanges().forEach(change => {
+      if (change.type === 'added') {
+        const n = change.doc.data();
+        const age = n.createdAt ? (Date.now() - n.createdAt.toMillis()) / 1000 : 999;
+        if (!n.read && age < 8) {
+          toast(n.icon + ' ' + n.message.replace(/<[^>]+>/g,''));
+        }
+      }
+    });
+  }, err => {
+    console.warn('Notif listener error:', err);
+    // Index manquant ? Essayer sans orderBy
+    if (err.code === 'failed-precondition' || err.message?.includes('index')) {
+      console.warn('⚠️ Index Firestore manquant pour notifications. Tentative sans tri...');
+      const qFallback = query(
+        collection(db, "notifications"),
+        where("userId", "==", uid),
+        limit(30)
+      );
+      _notifUnsub = onSnapshot(qFallback, snap => {
+        const notifs = [];
+        snap.forEach(d => notifs.push({ id: d.id, ...d.data() }));
+        // Tri côté client si pas d'index
+        notifs.sort((a,b) => {
+          const ta = a.createdAt?.toMillis?.() || 0;
+          const tb = b.createdAt?.toMillis?.() || 0;
+          return tb - ta;
+        });
+        renderNotifList(notifs);
+        const unread = notifs.filter(n => !n.read).length;
+        updateNotifBadge(unread);
+      }, err2 => console.warn('Notif fallback error:', err2));
+    }
+  });
+}
+
+function updateNotifBadge(count) {
+  const badge = document.getElementById('notif-badge');
+  const btn = document.getElementById('notif-btn');
+  if (!badge || !btn) return;
+  if (count > 0) {
+    badge.textContent = count > 9 ? '9+' : count;
+    badge.classList.remove('hidden');
+    btn.style.borderColor = 'rgba(244,63,94,.5)';
+  } else {
+    badge.classList.add('hidden');
+    btn.style.borderColor = '';
+  }
+}
+
+function renderNotifList(notifs) {
+  const c = document.getElementById('notif-list');
+  if (!notifs.length) {
+    c.innerHTML = '<div class="notif-empty"><div class="notif-empty-ic">🔔</div><div class="notif-empty-txt">Aucune notification<br>pour le moment.</div></div>';
+    return;
+  }
+  const typeMap = {
+    approved: 'approved',
+    rejected: 'rejected',
+    like: 'like',
+    job: 'job',
+    comment: 'info',
+    info: 'info'
+  };
+  c.innerHTML = notifs.map(n => {
+    const cls = typeMap[n.type] || 'info';
+    const time = n.createdAt ? fmtDate(n.createdAt) : '';
+    return `<div class="notif-item ${n.read ? '' : 'unread'}" onclick="readNotif('${n.id}')">
+      <div class="notif-ic ${cls}">${n.icon || '🔔'}</div>
+      <div class="notif-body">
+        <div class="notif-msg">${n.message}</div>
+        <div class="notif-time">${time}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+window.readNotif = async id => {
+  try { await updateDoc(doc(db, "notifications", id), { read: true }); }
+  catch(e) {}
+};
+
+window.markAllRead = async () => {
+  if (!window._u) return;
+  const q = query(collection(db,"notifications"), where("userId","==",window._u.uid), where("read","==",false));
+  const snap = await getDocs(q);
+  const batch = snap.docs.map(d => updateDoc(doc(db,"notifications",d.id), { read: true }));
+  await Promise.all(batch);
+  toast('✅ Toutes les notifications marquées comme lues');
+};
+
+window.toggleNotifPanel = () => {
+  const panel = document.getElementById('notif-panel');
+  const overlay = document.getElementById('notif-overlay');
+  const isOpen = panel.classList.contains('open');
+  if (isOpen) { closeNotifPanel(); }
+  else { panel.classList.add('open'); overlay.classList.add('open'); }
+};
+
+window.closeNotifPanel = () => {
+  document.getElementById('notif-panel')?.classList.remove('open');
+  document.getElementById('notif-overlay')?.classList.remove('open');
+};
+
+// ── SPLASH LOGIC ──
+function runSplash(callback) {
+  const p1 = document.getElementById('splash-p1');
+  const p2 = document.getElementById('splash-p2');
+  const splash = document.getElementById('splash');
+
+  // Construire la phrase avec animation mot par mot
+  const words = [
+    {text:'Unir', cls:'hl'}, {text:'nos'}, {text:'expertises,'},
+    {text:'partager'}, {text:'nos'}, {text:'connaissances,'},
+    {text:'former', cls:'hl2'}, {text:'l\'avenir'},
+    {text:'ensemble.', cls:'hl3'}
+  ];
+  const container = document.getElementById('sp2-words');
+  words.forEach((w, i) => {
+    const span = document.createElement('span');
+    span.className = 'w' + (w.cls ? ' hl-wrap' : '');
+    span.innerHTML = `<span class="w ${w.cls||''}" style="animation-delay:${.1 + i*.12}s">${w.text}</span> `;
+    container.appendChild(span);
+  });
+
+  // Étape 1 → Page 1 pendant 1.6s
+  setTimeout(() => {
+    p1.style.animation = 'sp1-in .6s reverse forwards';
+    p2.classList.add('show');
+    // Mettre le dot 2 actif
+    const dots = document.querySelectorAll('.sp2-dot');
+    setTimeout(() => { dots[0].classList.remove('active'); dots[1].classList.add('active'); }, 200);
+  }, 1700);
+
+  // Étape 2 → Disparition splash après 3.6s total
+  setTimeout(() => {
+    splash.classList.add('hide');
+    setTimeout(callback, 600);
+  }, 5200);
+}
+
+// Masquer le session-loader une fois que Firebase a répondu
+function hideLoader() {
+  const sl = document.getElementById('session-loader');
+  if (sl) { sl.classList.add('hide'); setTimeout(() => sl.remove(), 400); }
+}
+
+// Savoir si le splash a déjà été joué dans cette session (pas rechargement)
+const _splashDone = sessionStorage.getItem('lc_splash');
+
+onAuthStateChanged(auth, async user => {
+  if (user) {
+    const snap = await getDoc(doc(db,"users",user.uid));
+    if (!snap.exists()) {
+      hideLoader();
+      if (!_splashDone) { sessionStorage.setItem('lc_splash','1'); runSplash(() => showOnly('deleted-screen')); }
+      else showOnly('deleted-screen');
+      return;
+    }
+    const p = snap.data();
+    window._u = { uid:user.uid, email:user.email, ...p };
+    window._admin = user.email === ADMIN;
+
+    // Utilisateur déjà connecté → passer directement sans splash
+    hideLoader();
+    document.getElementById('splash').classList.add('hide');
+
+    if (p.status==='pending') { showOnly('pending-screen'); return; }
+    if (p.status==='rejected') { showOnly('rejected-screen'); return; }
+    if (p.status==='deleted') {
+      showOnly('deleted-screen');
+      if (p.restoreRequested) {
+        const btn = document.getElementById('restore-req-btn');
+        if (btn) { btn.disabled = true; btn.textContent = '✅ Demande déjà envoyée'; }
+      }
+      return;
+    }
+    launchApp();
+  } else {
+    window._u=null; window._admin=false;
+    hideLoader();
+    // Premier lancement → jouer le splash, puis afficher login
+    if (!_splashDone) {
+      sessionStorage.setItem('lc_splash','1');
+      runSplash(() => showOnly('auth-screen'));
+    } else {
+      document.getElementById('splash').classList.add('hide');
+      showOnly('auth-screen');
+    }
+  }
+});
+
+function showOnly(id) {
+  ['auth-screen','pending-screen','rejected-screen','deleted-screen','main-app'].forEach(s => {
+    const el=document.getElementById(s);
+    if(!el) return;
+    el.style.display = (s===id) ? 'flex' : 'none';
+  });
+}
+
+function launchApp() {
+  showOnly('main-app');
+  const u=window._u;
+  // Hero greeting
+  document.getElementById('hdr-pseudo').textContent = 'Bienvenue ' + (u.pseudo||'utilisateur').toUpperCase();
+  // Profile card
+  document.getElementById('prof-av').textContent = (u.pseudo||'?').charAt(0).toUpperCase();
+  document.getElementById('prof-nom-complet').textContent = u.nom || u.pseudo || 'Membre';
+  document.getElementById('prof-pseudo').textContent = (u.pseudo||'').toUpperCase();
+  document.getElementById('prof-role').textContent = u.role||'';
+  // Info panel fields
+  const si = id => document.getElementById(id);
+  if(si('info-pseudo')) si('info-pseudo').textContent = u.pseudo||'—';
+  if(si('info-nom')) si('info-nom').textContent = u.nom||'—';
+  if(si('info-email')) si('info-email').textContent = u.email||'—';
+  if(si('info-role')) si('info-role').textContent = u.role||'—';
+  // Status badge
+  const sb = document.getElementById('prof-status-badge');
+  if(sb) { sb.innerHTML = u.status==='approved' ? '<span class="prof-status-dot"></span> Membre actif' : '<span style="width:7px;height:7px;border-radius:50%;background:var(--amber);display:inline-block"></span> En attente'; sb.style.borderColor = u.status==='approved' ? 'rgba(13,148,136,.35)' : 'rgba(245,158,11,.35)'; sb.style.color = u.status==='approved' ? '#34d399' : 'var(--amber)'; }
+  const authBtn = document.getElementById('auth-btn');
+  authBtn.textContent = '🚪 Déconnexion';
+  authBtn.classList.add('logout-btn');
+  if(window._admin) document.getElementById('nav-admin').style.display='flex';
+  document.getElementById('notif-btn').style.display = 'flex';
+  listenNotifs(u.uid);
+  loadPosts(); loadJobs();
+  loadProfileStats();
+  loadFavorisFromStorage();
+}
+
+window.showPublic = () => {
+  showOnly('main-app');
+  document.getElementById('hdr-pseudo').textContent='Bienvenue Visiteur';
+  document.getElementById('auth-btn').textContent='Se connecter';
+  loadPosts(); loadJobs();
+};
+
+window.handleAuthBtn = () => { if(window._u) doLogout(); else showOnly('auth-screen'); };
+
+window.doLogout = async () => {
+  if (_notifUnsub) { _notifUnsub(); _notifUnsub = null; }
+  document.getElementById('notif-btn').style.display = 'none';
+  const authBtn = document.getElementById('auth-btn');
+  authBtn.classList.remove('logout-btn');
+  authBtn.textContent = 'Connexion';
+  closeNotifPanel();
+  await signOut(auth);
+  toast('👋 À bientôt !');
+};
+
+window.doLogin = async () => {
+  const email=gv('l-email'), pass=gv('l-pass');
+  if(!email||!pass){toast('⚠️ Remplis tous les champs');return;}
+  document.getElementById('btn-login').disabled=true;
+  try { await signInWithEmailAndPassword(auth,email,pass); }
+  catch(e){ toast('❌ '+errMsg(e.code)); }
+  document.getElementById('btn-login').disabled=false;
+};
+
+window.doRegister = async () => {
+  const pseudo=gv('r-pseudo'),nom=gv('r-nom'),email=gv('r-email'),pass=gv('r-pass'),role=gv('r-role');
+  if(!pseudo||!nom||!email||!pass||!role){toast('⚠️ Remplis tous les champs');return;}
+  if(pass.length<6){toast('⚠️ Mot de passe min. 6 caractères');return;}
+  document.getElementById('btn-reg').disabled=true;
+  try {
+    // Vérifier si l'email existe déjà (peu importe le statut)
+    const otherQ = query(collection(db,"users"), where("email","==",email));
+    const otherSnap = await getDocs(otherQ);
+    if (!otherSnap.empty) {
+      const existingStatus = otherSnap.docs[0].data().status;
+      if (existingStatus === 'deleted') {
+        toast('❌ Ce compte est bloqué. Connectez-vous pour demander une restauration.');
+      } else {
+        toast('❌ Cet email est déjà associé à un compte.');
+      }
+      document.getElementById('btn-reg').disabled=false;
+      return;
+    }
+
+    // Nouvelle inscription normale
+    const c = await createUserWithEmailAndPassword(auth,email,pass);
+    const status = email===ADMIN ? 'approved' : 'pending';
+    await setDoc(doc(db,"users",c.user.uid),{pseudo,nom,email,role,status,createdAt:serverTimestamp(),premium:false});
+    await createNotif(c.user.uid, 'info', `👋 Bienvenue <strong>@${pseudo}</strong> ! Votre inscription est en attente de validation. Vous serez notifié dès l'approbation.`, '🔬');
+    // Notifier l'admin d'une nouvelle inscription
+    if(status === 'pending') {
+      try {
+        const adminQ = query(collection(db,"users"), where("email","==",ADMIN));
+        const adminSnap = await getDocs(adminQ);
+        if(!adminSnap.empty) {
+          const adminUid = adminSnap.docs[0].id;
+          await createNotif(adminUid, 'info',
+            `👤 Nouvelle inscription en attente : <strong>@${pseudo}</strong> (${role})`,
+            '⏳'
+          );
+        }
+      } catch(_) {}
+    }
+    if(status==='pending') showOnly('pending-screen');
+    else launchApp();
+  } catch(e){ toast('❌ '+errMsg(e.code)); }
+  document.getElementById('btn-reg').disabled=false;
+};
+
+window.publishPost = async () => {
+  if(!canAct()){toast('🔒 Connecte-toi pour publier');return;}
+  const titre=gv('p-titre'),contenu=gv('p-contenu'),cat=gv('p-cat');
+  if(!titre||!contenu){toast('⚠️ Titre et contenu requis');return;}
+  document.getElementById('btn-post').disabled=true;
+  let pdfUrl=null;
+  const fi=document.getElementById('p-pdf');
+  if(fi.files.length){try{pdfUrl=await cloudUp(fi.files[0],'raw');}catch(e){}}
+  try {
+    const postRef = await addDoc(collection(db,"posts"),{titre,contenu,cat,pdfUrl,pseudo:window._u.pseudo,auteurId:window._u.uid,role:window._u.role,createdAt:serverTimestamp(),likes:0,likedBy:[]});
+    ['p-titre','p-contenu'].forEach(id=>document.getElementById(id).value='');
+    fi.value=''; document.getElementById('pdf-lbl').textContent='📎 Joindre un PDF';
+    toast('✅ Publié !'); document.getElementById('post-form').style.display='none'; loadPosts(); go('forum');
+    // Notifier tous les membres approuvés du nouvel article
+    try {
+      const membersQ = query(collection(db,"users"), where("status","==","approved"));
+      const membersSnap = await getDocs(membersQ);
+      const notifPromises = [];
+      membersSnap.forEach(md => {
+        if (md.id !== window._u.uid) {
+          notifPromises.push(createNotif(md.id, 'info',
+            `📝 <strong>@${window._u.pseudo}</strong> a publié un nouvel article : "${titre.substring(0,50)}"`,
+            '📝'
+          ));
+        }
+      });
+      await Promise.all(notifPromises);
+    } catch(ne) { console.warn('Notif membres:', ne); }
+  } catch(e){toast('❌ Erreur');}
+  document.getElementById('btn-post').disabled=false;
+};
+
+// ── COMMENT BOX HELPERS ──
+window.toggleCommentBox = (postId, auteurId, auteurPseudo) => {
+  if(!canAct()){toast('🔒 Connecte-toi pour commenter');return;}
+  const box = document.getElementById('cbox-'+postId);
+  const txt = document.getElementById('ctxt-'+postId);
+  if(!box) return;
+  const isOpen = box.classList.contains('open');
+  // Close all others first
+  document.querySelectorAll('.comment-box.open').forEach(b => b.classList.remove('open'));
+  if(isOpen) return;
+  box.classList.add('open');
+  setTimeout(() => txt?.focus(), 80);
+};
+
+// New helper: reads auteurId and titre from data attributes on the comment box
+window.submitCommentFromBox = (postId) => {
+  const box = document.getElementById('cbox-'+postId);
+  if(!box) return;
+  const auteurId = box.dataset.auteurId || '';
+  const titre = box.dataset.titre || '';
+  submitComment(postId, auteurId, titre);
+};
+
+window.closeCommentBox = (postId) => {
+  const box = document.getElementById('cbox-'+postId);
+  const txt = document.getElementById('ctxt-'+postId);
+  if(box) box.classList.remove('open');
+  if(txt) { txt.value=''; txt.style.minHeight='44px'; }
+  const send = document.getElementById('csend-'+postId);
+  if(send) send.classList.remove('ready');
+};
+
+window.autoResizeCmt = (el, sendId) => {
+  el.style.minHeight = '44px';
+  el.style.minHeight = Math.min(el.scrollHeight, 140) + 'px';
+  const send = document.getElementById(sendId);
+  if(send) send.classList.toggle('ready', el.value.trim().length > 0);
+};
+
+window.submitComment = async (postId, auteurId, titre) => {
+  if(!canAct()){toast('🔒 Connecte-toi pour commenter');return;}
+  const txt = document.getElementById('ctxt-'+postId);
+  const texte = txt?.value?.trim();
+  if(!texte) return;
+  const send = document.getElementById('csend-'+postId);
+  if(send) { send.disabled=true; send.textContent='…'; }
+  try {
+    await addDoc(collection(db,"comments"),{
+      postId, texte,
+      pseudo: window._u.pseudo,
+      auteurId: window._u.uid,
+      createdAt: serverTimestamp()
+    });
+    toast('💬 Commentaire publié !');
+    closeCommentBox(postId);
+    if(auteurId && auteurId !== window._u.uid) {
+      const titreClean = (titre||'').substring(0,40);
+      await createNotif(auteurId, 'comment',
+        `💬 <strong>@${window._u.pseudo}</strong> a commenté votre article "${titreClean}"`,
+        '💬'
+      );
+    }
+  } catch(e){ console.error('Comment error:', e); toast('❌ Erreur commentaire : ' + (e.message||'permission refusée')); }
+  if(send) { send.disabled=false; send.textContent='Publier ✈️'; }
+};
+
+window.likePost = async (id,likes,likedBy,auteurId,titre) => {
+  if(!canAct()){toast('🔒 Connecte-toi pour liker');return;}
+  const uid=window._u.uid,already=likedBy?.includes(uid);
+  await updateDoc(doc(db,"posts",id),{likes:already?likes-1:likes+1,likedBy:already?likedBy.filter(x=>x!==uid):[...(likedBy||[]),uid]});
+  // Notify post author (not self-like)
+  if(!already && auteurId && auteurId !== uid) {
+    await createNotif(auteurId, 'like', `❤️ <strong>@${window._u.pseudo}</strong> a aimé votre article "${(titre||'').substring(0,40)}"`, '❤️');
+  }
+  loadPosts();
+};
+
+window.deletePost = async id => {
+  if(!window._admin) return;
+  if(!confirm('Supprimer ?')) return;
+  await deleteDoc(doc(db,"posts",id)); toast('🗑️ Supprimé'); loadPosts();
+};
+
+window.publishJob = async () => {
+  if(!canAct()){toast('🔒 Connecte-toi');return;}
+  const titre=gv('j-titre'),structure=gv('j-struct'),ville=gv('j-ville'),type=gv('j-type'),desc=gv('j-desc');
+  if(!titre||!structure||!ville){toast('⚠️ Champs obligatoires manquants');return;}
+  document.getElementById('btn-job').disabled=true;
+  try {
+    await addDoc(collection(db,"jobs"),{titre,structure,ville,type,desc,pseudo:window._u.pseudo,auteurId:window._u.uid,createdAt:serverTimestamp()});
+    ['j-titre','j-struct','j-ville','j-desc'].forEach(id=>document.getElementById(id).value='');
+    toast('✅ Offre publiée !'); document.getElementById('job-form').style.display='none'; loadJobs(); go('jobs');
+    // Notifier tous les membres approuvés de la nouvelle offre
+    try {
+      const membersQ = query(collection(db,"users"), where("status","==","approved"));
+      const membersSnap = await getDocs(membersQ);
+      const notifPromises = [];
+      membersSnap.forEach(md => {
+        if (md.id !== window._u.uid) {
+          notifPromises.push(createNotif(md.id, 'job',
+            `💼 Nouvelle offre d'emploi : "<strong>${titre.substring(0,50)}</strong>" — ${structure}, ${ville}`,
+            '💼'
+          ));
+        }
+      });
+      await Promise.all(notifPromises);
+    } catch(ne) { console.warn('Notif job:', ne); }
+  } catch(e){toast('❌ Erreur');}
+  document.getElementById('btn-job').disabled=false;
+};
+
+window.deleteJob = async id => {
+  if(!window._admin) return;
+  if(!confirm('Supprimer ?')) return;
+  await deleteDoc(doc(db,"jobs",id)); toast('🗑️ Supprimé'); loadJobs();
+};
+
+window.uploadCV = async () => {
+  if(!window._u) return;
+  const f=document.getElementById('cv-file');
+  if(!f.files.length){toast('⚠️ Sélectionne un PDF');return;}
+  document.getElementById('btn-cv').disabled=true;
+  try {
+    const url=await cloudUp(f.files[0],'raw');
+    await setDoc(doc(db,"cvs",window._u.uid),{pseudo:window._u.pseudo,nom:window._u.nom,email:window._u.email,role:window._u.role,cvUrl:url,updatedAt:serverTimestamp()});
+    toast('✅ CV déposé !'); f.value=''; document.getElementById('cv-lbl').textContent='Sélectionner mon CV (PDF)';
+  } catch(e){toast('❌ Erreur upload');}
+  document.getElementById('btn-cv').disabled=false;
+};
+
+window.loadPosts = async () => {
+  const c=document.getElementById('posts-list'); c.innerHTML=spinner();
+  try {
+    const q=query(collection(db,"posts"),orderBy("createdAt","desc"));
+    const snap=await getDocs(q);
+    if(snap.empty){c.innerHTML=empty('💬 Aucun article. Sois le premier !');return;}
+    c.innerHTML='';
+    snap.forEach(d=>{
+      const a={id:d.id,...d.data()};
+      const liked=window._u&&a.likedBy?.includes(window._u.uid);
+      const adm=window._admin?`<button class="post-del" onclick="deletePost('${a.id}')">🗑️</button>`:'';
+      const safeAuteurId = (a.auteurId||'').replace(/'/g,"\\'");
+      const safePseudo = (a.pseudo||'').replace(/'/g,"\\'");
+      c.innerHTML+=`<div class="post-card" id="post-${a.id}"><div class="post-top"><div class="av av-${rColor(a.pseudo)}">${a.pseudo?.charAt(0).toUpperCase()||'?'}</div><div><div class="post-pseudo">@${a.pseudo}</div><div class="post-role">${a.role||''}</div></div><div class="post-time">${fmtDate(a.createdAt)}</div></div><div class="post-title">${a.titre}</div><div class="post-body">${a.contenu.substring(0,180)}${a.contenu.length>180?'…':''}</div><div class="post-tags"><span class="tag">${a.cat||'Général'}</span>${a.pdfUrl?`<a href="${a.pdfUrl}" target="_blank" class="tag tag-teal" onclick="if(!canAct()){event.preventDefault();toast('🔒 Connecte-toi pour télécharger')}">📄 PDF</a>`:''}</div><div class="post-foot"><button class="post-act ${liked?'liked':''}" onclick="likePost('${a.id}',${a.likes||0},${JSON.stringify(a.likedBy||[])},'${safeAuteurId}',${JSON.stringify(a.titre||'')})">${liked?'❤️':'🤍'} ${a.likes||0}</button><button class="post-act" id="cbtn-${a.id}" onclick="toggleCommentBox('${a.id}','${safeAuteurId}','${safePseudo}')">💬 Commenter</button><button class="post-save ${window._u&&getFavorisFromStorage().find(f=>f.id===a.id)?'saved':''}" id="fav-${a.id}" onclick="toggleFavori('${a.id}',${JSON.stringify(a.titre||'')},${JSON.stringify(a.pseudo||'')},${JSON.stringify(a.cat||'Général')})" title="Sauvegarder">${window._u&&getFavorisFromStorage().find(f=>f.id===a.id)?'⭐':'🔖'}</button>${adm}</div><div class="comment-box" id="cbox-${a.id}" data-auteur-id="${(a.auteurId||'').replace(/"/g,'&quot;')}" data-titre="${(a.titre||'').replace(/"/g,'&quot;')}"><textarea class="comment-input" id="ctxt-${a.id}" placeholder="Qu'en pensez-vous ?" rows="1" oninput="autoResizeCmt(this,'csend-${a.id}')"></textarea><div class="comment-actions"><button class="comment-cancel" onclick="closeCommentBox('${a.id}')">Annuler</button><button class="comment-send" id="csend-${a.id}" onclick="submitCommentFromBox('${a.id}')">Publier ✈️</button></div></div></div>`;
+    });
+  } catch(e){c.innerHTML=empty('❌ Erreur de chargement');}
+};
+
+window.loadJobs = async () => {
+  const c=document.getElementById('jobs-list'); c.innerHTML=spinner();
+  try {
+    const q=query(collection(db,"jobs"),orderBy("createdAt","desc"));
+    const snap=await getDocs(q);
+    if(snap.empty){c.innerHTML=empty('💼 Aucune offre pour l\'instant.');return;}
+    c.innerHTML='';
+    snap.forEach(d=>{
+      const j={id:d.id,...d.data()};
+      const adm=window._admin?`<button class="btn-del" onclick="deleteJob('${j.id}')">🗑️</button>`:'';
+      c.innerHTML+=`<div class="job-card"><div class="job-badge">Nouveau</div><div class="job-co"><div class="job-logo">🏥</div><div><div class="job-coname">${j.structure}</div><div class="job-loc">📍 ${j.ville}</div></div></div><div class="job-title">${j.titre}</div><div class="job-meta"><span class="tag">${j.type}</span><span class="tag-muted">@${j.pseudo}</span></div>${j.desc?`<div class="job-desc-txt">${j.desc.substring(0,120)}…</div>`:''}<div class="job-actions"><button class="btn-main" onclick="${canAct()?`toast('Contactez @${j.pseudo} via le forum')`:"toast('🔒 Connecte-toi pour postuler')"}">Postuler</button><button class="btn-sec" onclick="toast('🔖 Sauvegardé')">🔖</button>${adm}</div></div>`;
+    });
+  } catch(e){c.innerHTML=empty('❌ Erreur');}
+};
+
+window.loadPending = async () => {
+  if(!window._admin) return;
+  const c=document.getElementById('pending-list'); c.innerHTML=spinner();
+  try {
+    const q=query(collection(db,"users"),where("status","==","pending"));
+    const snap=await getDocs(q);
+    if(snap.empty){c.innerHTML=empty('✅ Aucune inscription en attente');return;}
+    c.innerHTML='';
+    snap.forEach(d=>{
+      const u={id:d.id,...d.data()};
+      c.innerHTML+=`<div class="admin-card"><div class="admin-pseudo">@${u.pseudo}</div><div class="admin-detail">👤 ${u.nom}</div><div class="admin-detail">✉️ ${u.email}</div><div class="admin-detail">🔬 ${u.role}</div><div class="admin-btns"><button class="btn-approve" onclick="approveUser('${u.id}')">✅ Approuver</button><button class="btn-reject" onclick="rejectUser('${u.id}')">❌ Rejeter</button></div></div>`;
+    });
+  } catch(e){c.innerHTML=empty('❌ Erreur');}
+};
+
+window.loadAllUsers = async () => {
+  if(!window._admin) return;
+  const c=document.getElementById('all-users-list'); c.innerHTML=spinner();
+  try {
+    // N'affiche que les membres NON supprimés
+    const q=query(collection(db,"users"),where("status","!=","deleted"));
+    const snap=await getDocs(q); c.innerHTML='';
+    if(snap.empty){c.innerHTML=empty('👥 Aucun membre');return;}
+    snap.forEach(d=>{
+      const u={id:d.id,...d.data()};
+      const dot=u.status==='approved'?'🟢':u.status==='pending'?'🟡':'🔴';
+      c.innerHTML+=`<div class="admin-card"><div class="admin-pseudo">${dot} @${u.pseudo}</div><div class="admin-detail">👤 ${u.nom}</div><div class="admin-detail">✉️ ${u.email}</div><div class="admin-detail">🔬 ${u.role}</div><div class="admin-btns">${u.status!=='approved'?`<button class="btn-approve" onclick="approveUser('${u.id}')">✅</button>`:''}${u.email!==ADMIN?`<button class="btn-reject" onclick="delUser('${u.id}')">🔒 Bloquer</button>`:''}</div></div>`;
+    });
+  } catch(e){c.innerHTML=empty('❌ Erreur');}
+};
+
+window.loadDeletedUsers = async () => {
+  if(!window._admin) return;
+  const c=document.getElementById('deleted-users-list'); c.innerHTML=spinner();
+  try {
+    const q=query(collection(db,"users"),where("status","==","deleted"));
+    const snap=await getDocs(q);
+    const badge=document.getElementById('deleted-count');
+    if(snap.empty){
+      c.innerHTML=`<div class="notif-empty" style="padding:48px 20px"><div class="notif-empty-ic">✅</div><div class="notif-empty-txt">Aucun compte bloqué.</div></div>`;
+      if(badge){badge.style.display='none';}
+      return;
+    }
+    // Mettre à jour le badge du tab
+    if(badge){badge.textContent=snap.size;badge.style.display='inline';}
+    c.innerHTML='';
+    snap.forEach(d=>{
+      const u={id:d.id,...d.data()};
+      const blockedDate = u.deletedAt ? fmtDate(u.deletedAt) : 'Date inconnue';
+      const restoreReq = u.restoreRequested ? `<div class="admin-detail" style="color:var(--amber);font-size:11px;margin-top:4px">📩 Demande de restauration reçue</div>` : '';
+      c.innerHTML+=`
+        <div class="admin-card" style="border-color:rgba(244,63,94,.2);">
+          <div class="admin-pseudo" style="color:var(--rose)">🔒 @${u.pseudo}</div>
+          <div class="admin-detail">👤 ${u.nom}</div>
+          <div class="admin-detail">✉️ ${u.email}</div>
+          <div class="admin-detail">🔬 ${u.role}</div>
+          <div class="admin-detail" style="color:var(--muted);font-size:11px">🗓️ Bloqué il y a ${blockedDate}</div>
+          ${restoreReq}
+          <div class="admin-btns" style="margin-top:12px">
+            <button class="btn-approve" onclick="restoreUser('${u.id}','${u.pseudo}')" style="flex:1">
+              ♻️ Restaurer le compte
+            </button>
+          </div>
+        </div>`;
+    });
+  } catch(e){c.innerHTML=empty('❌ Erreur');}
+};
+
+window.loadStats = async () => {
+  try {
+    const [u,p,po,j]=await Promise.all([getDocs(collection(db,"users")),getDocs(query(collection(db,"users"),where("status","==","pending"))),getDocs(collection(db,"posts")),getDocs(collection(db,"jobs"))]);
+    document.getElementById('s-users').textContent=u.size;
+    document.getElementById('s-pending').textContent=p.size;
+    document.getElementById('s-posts').textContent=po.size;
+    document.getElementById('s-jobs').textContent=j.size;
+  } catch(e){}
+};
+
+window.approveUser = async uid => {
+  await updateDoc(doc(db,"users",uid),{status:'approved'});
+  await createNotif(uid, 'approved', '🎉 Votre compte a été <strong>approuvé</strong> ! Bienvenue sur LabConnect.', '✅');
+  toast('✅ Approuvé !'); loadPending(); loadAllUsers();
+};
+window.rejectUser = async uid => {
+  await updateDoc(doc(db,"users",uid),{status:'rejected'});
+  await createNotif(uid, 'rejected', 'Votre demande d\'inscription a été refusée. Contactez l\'administrateur.', '❌');
+  toast('❌ Rejeté'); loadPending();
+};
+window.delUser = async uid => {
+  if(!confirm('Bloquer ce membre ? Son compte sera suspendu mais pourra être restauré.')) return;
+  await updateDoc(doc(db,"users",uid), {status:'deleted', deletedAt: serverTimestamp(), restoreRequested: false});
+  await createNotif(uid, 'rejected', '🔒 Votre compte a été <strong>bloqué</strong> par l\'administrateur. Connectez-vous pour demander une restauration.', '🔒');
+  toast('🔒 Compte bloqué');
+  loadAllUsers();
+  loadDeletedCount();
+};
+
+async function loadDeletedCount() {
+  try {
+    const q=query(collection(db,"users"),where("status","==","deleted"));
+    const snap=await getDocs(q);
+    const badge=document.getElementById('deleted-count');
+    if(!badge) return;
+    if(snap.size>0){badge.textContent=snap.size;badge.style.display='inline';}
+    else{badge.style.display='none';}
+  } catch(e){}
+}
+
+window.initAdmin = () => { loadPending(); loadAllUsers(); loadStats(); loadDeletedCount(); };
+
+window.restoreUser = async (uid, pseudo) => {
+  if(!confirm(`Restaurer le compte de @${pseudo} ? Il sera immédiatement réactivé.`)) return;
+  try {
+    await updateDoc(doc(db,"users",uid), {
+      status: 'approved',
+      deletedAt: null,
+      restoreRequested: false,
+      restoredAt: serverTimestamp()
+    });
+    await createNotif(uid, 'approved',
+      `♻️ Votre compte <strong>@${pseudo}</strong> a été restauré ! Vous pouvez vous reconnecter dès maintenant.`,
+      '✅'
+    );
+    toast('✅ Compte restauré — accès immédiat');
+    loadDeletedUsers();
+    loadDeletedCount();
+  } catch(e) {
+    toast('❌ Erreur lors de la restauration');
+    console.error(e);
+  }
+};
+
+window.requestRestore = async () => {
+  const u = window._u;
+  if (!u) return;
+  const btn = document.getElementById('restore-req-btn');
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ Envoi en cours…'; }
+  try {
+    // Notifier l'admin via sa collection de notifications (accessible en écriture)
+    const adminQ = query(collection(db,"users"), where("email","==",ADMIN));
+    const adminSnap = await getDocs(adminQ);
+    if (!adminSnap.empty) {
+      const adminUid = adminSnap.docs[0].id;
+      await addDoc(collection(db,"notifications"), {
+        userId: adminUid,
+        type: 'info',
+        message: `📩 <strong>${u.pseudo || u.email}</strong> (${u.email}) demande la restauration de son compte bloqué.`,
+        icon: '📩',
+        read: false,
+        createdAt: serverTimestamp()
+      });
+    }
+    // Marquer la demande sur le profil utilisateur (tentative, sans bloquer si ça échoue)
+    try {
+      await updateDoc(doc(db,"users",u.uid), { restoreRequested: true, restoreRequestedAt: serverTimestamp() });
+    } catch(_) {}
+    if (btn) { btn.textContent = '✅ Demande envoyée !'; }
+  } catch(e) {
+    // En dernier recours : afficher l'email admin à contacter
+    if (btn) { btn.disabled = false; btn.textContent = '📩 DEMANDER LA RESTAURATION'; }
+    alert(`Contactez l'administrateur directement :\n${ADMIN}`);
+  }
+};
+
+async function cloudUp(file,type='raw'){
+  const fd=new FormData(); fd.append('file',file); fd.append('upload_preset',PRESET);
+  const r=await fetch(`https://api.cloudinary.com/v1_1/${CLOUD}/${type}/upload`,{method:'POST',body:fd});
+  const d=await r.json(); if(d.error) throw new Error(d.error.message); return d.secure_url;
+}
+
+// ── PROFILE STATS ──
+window.loadProfileStats = async () => {
+  if (!window._u) return;
+  try {
+    const postsQ = query(collection(db,"posts"), where("auteurId","==",window._u.uid));
+    const commentsQ = query(collection(db,"comments"), where("auteurId","==",window._u.uid));
+    const [postsSnap, commentsSnap] = await Promise.all([getDocs(postsQ), getDocs(commentsQ)]);
+    const el = id => document.getElementById(id);
+    if(el('stat-publications')) el('stat-publications').textContent = postsSnap.size;
+    if(el('stat-reponses')) el('stat-reponses').textContent = commentsSnap.size;
+    const favs = getFavorisFromStorage();
+    const badgeCount = Math.min(postsSnap.size + commentsSnap.size >= 10 ? 3 : postsSnap.size + commentsSnap.size >= 3 ? 1 : 0, 9);
+    if(el('stat-badges')) el('stat-badges').textContent = badgeCount;
+  } catch(e) { console.warn('Profile stats error:', e); }
+};
+
+// ── FAVORIS (localStorage) ──
+function getFavorisFromStorage() {
+  try { return JSON.parse(localStorage.getItem('lc_favoris_'+(window._u?.uid||'guest'))||'[]'); }
+  catch(_) { return []; }
+}
+function saveFavorisToStorage(favs) {
+  try { localStorage.setItem('lc_favoris_'+(window._u?.uid||'guest'), JSON.stringify(favs)); } catch(_) {}
+}
+
+window.loadFavorisFromStorage = () => {
+  const favs = getFavorisFromStorage();
+  const sub = document.getElementById('favoris-count-sub');
+  if(sub) sub.textContent = favs.length > 0 ? `${favs.length} article${favs.length>1?'s':''} sauvegardé${favs.length>1?'s':''}` : 'Articles et protocoles sauvegardés';
+};
+
+window.toggleFavori = (postId, titre, pseudo, cat) => {
+  if(!canAct()) { toast('🔒 Connecte-toi pour sauvegarder'); return; }
+  const favs = getFavorisFromStorage();
+  const idx = favs.findIndex(f => f.id === postId);
+  if(idx >= 0) {
+    favs.splice(idx, 1);
+    toast('🔖 Retiré des favoris');
+  } else {
+    favs.unshift({ id: postId, titre, pseudo, cat, savedAt: Date.now() });
+    toast('⭐ Ajouté aux favoris !');
+  }
+  saveFavorisToStorage(favs);
+  // Update button appearance
+  const btn = document.getElementById('fav-'+postId);
+  if(btn) { btn.classList.toggle('saved', idx < 0); btn.textContent = idx < 0 ? '⭐' : '🔖'; }
+  loadFavorisFromStorage();
+};
+
+window.showMyFavoris = () => {
+  const panel = document.getElementById('panel-favoris');
+  if(!panel) return;
+  panel.classList.add('open');
+  const favs = getFavorisFromStorage();
+  const c = document.getElementById('my-favoris-list');
+  if(!favs.length) { c.innerHTML = '<div class="empty">🔖 Aucun favori pour l'instant.<br>Sauvegarde des articles depuis le forum !</div>'; return; }
+  const fmtAgo = ts => { const d=(Date.now()-ts)/1000; if(d<3600) return Math.floor(d/60)+'min'; if(d<86400) return Math.floor(d/3600)+'h'; return Math.floor(d/86400)+'j'; };
+  c.innerHTML = favs.map(f => `<div class="fav-card"><button class="fav-remove" onclick="removeFavori('${f.id}')">✕ Retirer</button><div class="post-title">${f.titre||'Article'}</div><div class="post-tags" style="margin-top:8px"><span class="tag">${f.cat||'Général'}</span><span class="tag-muted">@${f.pseudo||''}</span></div><div style="font-size:11px;color:var(--muted);margin-top:8px">Sauvegardé il y a ${fmtAgo(f.savedAt)}</div></div>`).join('');
+};
+
+window.removeFavori = (postId) => {
+  const favs = getFavorisFromStorage().filter(f => f.id !== postId);
+  saveFavorisToStorage(favs);
+  loadFavorisFromStorage();
+  showMyFavoris();
+};
+
+window.showMyPosts = async () => {
+  const panel = document.getElementById('panel-myposts');
+  if(!panel) return;
+  panel.classList.add('open');
+  if(!canAct()) { document.getElementById('my-posts-list').innerHTML='<div class="empty">🔒 Connecte-toi pour voir tes publications</div>'; return; }
+  const c = document.getElementById('my-posts-list'); c.innerHTML = '<div class="spinner"><div class="spin"></div></div>';
+  try {
+    const q = query(collection(db,"posts"), where("auteurId","==",window._u.uid), orderBy("createdAt","desc"));
+    const snap = await getDocs(q);
+    if(snap.empty) { c.innerHTML='<div class="empty">📝 Aucune publication pour l'instant.</div>'; return; }
+    c.innerHTML='';
+    snap.forEach(d => {
+      const a={id:d.id,...d.data()};
+      c.innerHTML+=`<div class="post-card"><div class="post-title">${a.titre}</div><div class="post-body">${(a.contenu||'').substring(0,120)}…</div><div class="post-tags" style="margin-top:8px"><span class="tag">${a.cat||'Général'}</span><div style="font-size:11px;color:var(--muted);margin-top:4px">${fmtDate(a.createdAt)}</div></div></div>`;
+    });
+  } catch(e) { c.innerHTML='<div class="empty">❌ Erreur de chargement</div>'; }
+};
+
+window.showCVPanel = () => { document.getElementById('panel-cv')?.classList.add('open'); };
+window.showProfInfoPanel = () => { document.getElementById('panel-infos')?.classList.add('open'); };
+window.closeSubPanel = (id) => { document.getElementById(id)?.classList.remove('open'); };
+
+window.canAct = canAct;
+</script>
+
+<script>
+const URGDATA = {
+  panne:{title:'⚙️ PANNE AUTOMATE',steps:['Prévenir immédiatement le biologiste responsable','Identifier le code d\'erreur et noter l\'heure','Ne pas éteindre l\'automate (sauvegarde logs)','Appeler le service technique du fabricant','Diriger les analyses urgentes vers un labo de garde','Conserver tous les échantillons dans les conditions requises','Documenter l\'incident dans le registre qualité'],warn:'⚠️ Ne jamais lancer une analyse sur un automate en panne. Contacter l\'assistance avant toute intervention.'},
+  electric:{title:'⚡ COUPURE D\'ÉLECTRICITÉ',steps:['Activer immédiatement le générateur de secours','Vérifier la température des réfrigérateurs toutes les 30min','Arrêter proprement les automates (procédure d\'urgence)','Sécuriser les réactifs thermosensibles en glacière','Prévenir le biologiste et la direction','Suspendre les analyses non urgentes','Documenter la durée et l\'impact sur les résultats'],warn:'⚠️ Vérifier la chaîne du froid après rétablissement. Jeter tout réactif dont la température a été dépassée.'},
+  reactif:{title:'🧪 RÉACTIF PÉRIMÉ / MANQUANT',steps:['Stopper immédiatement les analyses concernées','Informer le biologiste responsable','Vérifier les résultats déjà rendus avec ce réactif','Contacter le fournisseur pour réapprovisionnement urgent','Chercher un réactif de substitution validé','Documenter sur le registre des non-conformités','Ne reprendre les analyses qu\'après validation du nouveau lot'],warn:'⚠️ Tout résultat produit avec un réactif périmé est non valide. Rappeler les résultats si nécessaire.'},
+  hemolys:{title:'🩸 ÉCHANTILLON HÉMOLYSÉ',steps:['Évaluer visuellement le degré d\'hémolyse (index H)','Vérifier les paramètres affectés selon la discipline','Signaler sur le compte-rendu l\'hémolyse et l\'impact','Demander un nouveau prélèvement si hémolyse sévère','Pour urgences : rendre le résultat avec mention','Rechercher la cause (prélèvement, transport, conservation)','Sensibiliser le personnel de prélèvement'],warn:'⚠️ L\'hémolyse interfère sur: K⁺, LDH, ASAT, ALAT, bilirubine. Ne pas rendre sans mention.'},
+  critique:{title:'🚨 RÉSULTAT CRITIQUE URGENT',steps:['Vérifier immédiatement le résultat (contrôle, répétition)','Appeler le médecin prescripteur dans les 30 minutes','Identifier le patient et confirmer son identité','Communiquer verbalement : résultat + valeur + unité','Noter : heure d\'appel, nom du médecin, réponse','Consigner dans le registre des valeurs critiques','Envoyer le résultat par voie normale ensuite'],warn:'⚠️ Valeurs critiques : Glycémie < 0.4 ou > 5 g/L, Kaliémie < 2.5 ou > 6.5 mEq/L, Hb < 7 g/dL.'},
+  prelevement:{title:'💉 ERREUR DE PRÉLÈVEMENT',steps:['Identifier immédiatement le type d\'erreur (patient, tube)','Bloquer l\'échantillon concerné en attente de décision','Informer le biologiste responsable immédiatement','Si erreur patient : contacter le service et reprélever','Documenter sur le registre des non-conformités','Analyser les causes et les facteurs contributifs','Mettre en place des mesures correctives'],warn:'⚠️ Ne jamais rendre un résultat sur un échantillon dont l\'identification est douteuse. Toujours reprélever.'}
+};
+
+const PROTOCOLES = [
+  {id:'coombs',icon:'🔬',name:'Test de Coombs Direct',cat:'Immunologie',obj:'Détection des anticorps fixés sur les globules rouges',principe:'Agglutination par anticorps anti-immunoglobulines humaines (AGH)',materiel:'Tube EDTA, centrifugeuse, antiglobulines humaines (AGH), sérum physiologique',etapes:['Centrifuger le tube EDTA 5min à 1500g','Laver 3× avec sérum physiologique','Décanter complètement après chaque lavage','Ajouter 2 gouttes d\'AGH polymère','Centrifuger 1min à 1000g','Lire le résultat macroscopiquement et au microscope'],interpretation:'Positif = agglutination (présence d\'anticorps). Grader de 1+ à 4+. Négatif = pas d\'agglutination.',erreurs:'Lavages insuffisants (faux négatifs). Ne pas utiliser de tubes secs.'},
+  {id:'ziehl',icon:'🦠',name:'Coloration de Ziehl-Neelsen',cat:'Microbiologie',obj:'Mise en évidence des mycobactéries (Bacilles de Koch)',principe:'Les BAAR retiennent la fuchsine après décoloration à l\'acide-alcool',materiel:'Lame, anse, fuchsine phéniquée, acide-alcool 3%, bleu de méthylène, bec Bunsen',etapes:['Faire un frottis fin et le fixer à la flamme','Recouvrir de fuchsine phéniquée','Chauffer doucement 5min (vapeur sans ébullition)','Laver à l\'eau distillée','Décolorer à l\'acide-alcool 3% pendant 30 secondes','Laver à l\'eau distillée','Contre-colorer au bleu de méthylène 1min','Laver, sécher, observer au × 100 à l\'immersion'],interpretation:'BAAR = bacilles roses sur fond bleu. Quantifier selon l\'échelle UICTMR sur 100 champs.',erreurs:'Surchauffe (faux négatifs). Décoloration insuffisante (faux positifs).'},
+  {id:'vs',icon:'⏱️',name:'Vitesse de Sédimentation (VS)',cat:'Hématologie',obj:'Mesure de la vitesse de chute des globules rouges en 1 heure',principe:'Les GR sédimentent sous l\'effet de la gravité dans une pipette verticale',materiel:'Tube citraté 1.6mg/mL, pipette Westergren, support vertical, minuterie',etapes:['Prélever sang sur citrate, traiter dans les 2h','Vérifier le rapport sang/citrate 4:1','Aspirer jusqu\'au trait 0 de la pipette Westergren','Placer verticalement dans le support','Chronométrer exactement 1 heure','Lire la hauteur de la colonne de plasma en mm'],interpretation:'Homme: N < 10mm/h. Femme: N < 20mm/h. > 50mm/h : inflammation significative.',erreurs:'Bulles d\'air dans la pipette. Tube incliné. Délai > 2h après prélèvement.'},
+  {id:'nfs',icon:'🩸',name:'NFS – Numération Formule Sanguine',cat:'Hématologie',obj:'Comptage et différenciation de toutes les cellules sanguines',principe:'Analyse par impédance électrique et cytométrie en flux sur automate',materiel:'Tube EDTA K2, automate hématologique, lame pour frottis de contrôle',etapes:['Prélever sur EDTA K2, homogénéiser 8×','Analyser dans l\'heure (4h maximum)','Vérifier les alarmes de l\'automate','Réaliser un frottis si alarmes présentes','Colorer au May-Grünwald-Giemsa (MGG)','Vérifier manuellement si indiqué'],interpretation:'Vérifier GR, GB, Plaquettes, Hb, Hématocrite, VGM, CCMH selon valeurs de référence.',erreurs:'Coagulation du tube. Hémolyse. Délai > 4h (pseudothrombopénie à l\'EDTA).'},
+  {id:'glyc',icon:'⚗️',name:'Glycémie à jeun',cat:'Biochimie',obj:'Dosage du glucose plasmatique à jeun (8-12h)',principe:'Méthode enzymatique GOD-PAP (glucose oxydase) ou hexokinase',materiel:'Tube fluoré (NaF), automate de biochimie, calibrateurs, contrôles qualité',etapes:['Prélever sur tube fluoré (inhibe la glycolyse)','Centrifuger 10min à 1500g','Pipeter le plasma surnageant','Analyser sur automate selon protocole','Valider avec les contrôles qualité internes','Interpréter selon valeurs de référence'],interpretation:'Normal jeun: 0.70–1.10 g/L. Diabète si ≥ 1.26 g/L à jeun confirmé × 2. Hypoglycémie si < 0.70.',erreurs:'Tube non fluoré (baisse 7mg/dL/h). Patient non à jeun. Délai > 30min sans centrifugation.'},
+  {id:'ecbu',icon:'🧫',name:'ECBU – Examen Cytobactériologique des Urines',cat:'Microbiologie',obj:'Diagnostic et orientation thérapeutique des infections urinaires',principe:'Culture bactérienne quantitative + antibiogramme + cytologie urinaire',materiel:'Flacon stérile ECBU, anse de platine calibrée, milieux gélose sang, CPS, CLED',etapes:['Recueillir le milieu de jet après toilette intime','Analyser dans l\'heure (2h maximum réfrigéré)','Examen direct : centrifuger, frottis, coloration de Gram','Ensemencer gélose sang + gélose CPS ou CLED','Incuber 18-24h à 37°C','Identifier les colonies et réaliser l\'antibiogramme'],interpretation:'Leucocyturie ≥ 10⁴/mL + Bactériurie ≥ 10⁵ UFC/mL = infection urinaire significative.',erreurs:'Prélèvement non stérile (contamination). Délai > 2h sans réfrigération. Volume insuffisant.'}
+];
+
+const CALCS = [
+  {id:'ca',icon:'🦴',name:'Calcium Corrigé',formula:'Ca + 0.8 × (4 − Albumine)',
+   render:()=>`<div class="calc-row"><div><div class="c-lbl">Calcium (mmol/L)</div><input class="c-inp" type="number" id="ca-v" placeholder="2.2–2.6" step="0.1"></div><div><div class="c-lbl">Albumine (g/dL)</div><input class="c-inp" type="number" id="ca-a" placeholder="3.5–5.0" step="0.1"></div></div>`,
+   run:()=>{const ca=+document.getElementById('ca-v').value,alb=+document.getElementById('ca-a').value;if(isNaN(ca)||isNaN(alb))return null;const r=ca+.8*(4-alb);return{val:r.toFixed(2),unit:'mmol/L',interp:r<2.2?{t:'⬇️ Hypocalcémie',c:'r-lo'}:r>2.6?{t:'⬆️ Hypercalcémie',c:'r-hi'}:{t:'✅ Normal (2.2–2.6)',c:'r-ok'}};}},
+  {id:'ldl',icon:'🫀',name:'LDL Calculé (Friedewald)',formula:'CT − HDL − TG/5',
+   render:()=>`<div class="calc-row"><div><div class="c-lbl">Cholestérol total (g/L)</div><input class="c-inp" type="number" id="ldl-ct" placeholder="1.8" step="0.1"></div><div><div class="c-lbl">HDL (g/L)</div><input class="c-inp" type="number" id="ldl-h" placeholder="0.4" step="0.1"></div></div><div class="calc-single"><div class="c-lbl">Triglycérides (g/L)</div><input class="c-inp" type="number" id="ldl-tg" placeholder="1.5" step="0.1"></div>`,
+   run:()=>{const ct=+document.getElementById('ldl-ct').value,hdl=+document.getElementById('ldl-h').value,tg=+document.getElementById('ldl-tg').value;if(isNaN(ct)||isNaN(hdl)||isNaN(tg))return null;if(tg>=4){toast('⚠️ Formule invalide si TG≥4');return null;}const r=ct-hdl-tg/5;return{val:r.toFixed(2),unit:'g/L',interp:r<1?{t:'✅ Optimal',c:'r-ok'}:r<1.6?{t:'✅ Correct',c:'r-ok'}:{t:'⬆️ Élevé – Risque CV',c:'r-hi'}};}},
+  {id:'dil',icon:'💧',name:'Calcul de Dilution',formula:'C1 × V1 = C2 × V2',
+   render:()=>`<div class="calc-row"><div><div class="c-lbl">C1 (initiale)</div><input class="c-inp" type="number" id="d-c1" placeholder="100"></div><div><div class="c-lbl">V1 (mL)</div><input class="c-inp" type="number" id="d-v1" placeholder="10"></div></div><div class="calc-single"><div class="c-lbl">C2 (finale souhaitée)</div><input class="c-inp" type="number" id="d-c2" placeholder="25"></div>`,
+   run:()=>{const c1=+document.getElementById('d-c1').value,v1=+document.getElementById('d-v1').value,c2=+document.getElementById('d-c2').value;if(isNaN(c1)||isNaN(v1)||isNaN(c2)||c2===0)return null;return{val:((c1*v1)/c2).toFixed(2),unit:'mL de volume final',interp:null};}},
+  {id:'imc',icon:'⚖️',name:'IMC',formula:'Poids / Taille²',
+   render:()=>`<div class="calc-row"><div><div class="c-lbl">Poids (kg)</div><input class="c-inp" type="number" id="imc-p" placeholder="70" step="0.5"></div><div><div class="c-lbl">Taille (cm)</div><input class="c-inp" type="number" id="imc-t" placeholder="170" step="1"></div></div>`,
+   run:()=>{const p=+document.getElementById('imc-p').value,t=+document.getElementById('imc-t').value/100;if(isNaN(p)||isNaN(t)||t===0)return null;const r=p/(t*t);return{val:r.toFixed(1),unit:'kg/m²',interp:r<18.5?{t:'⬇️ Insuffisance pondérale',c:'r-lo'}:r<25?{t:'✅ Normal',c:'r-ok'}:r<30?{t:'⚠️ Surpoids',c:'r-lo'}:{t:'⬆️ Obésité',c:'r-hi'}};}},
+  {id:'cr',icon:'🫘',name:'Clairance Créatinine (Cockroft-Gault)',formula:'(140−Age) × Poids × k / (0.814 × Créatinine)',
+   render:()=>`<div class="calc-row"><div><div class="c-lbl">Créatinine (µmol/L)</div><input class="c-inp" type="number" id="cr-v" placeholder="80"></div><div><div class="c-lbl">Âge</div><input class="c-inp" type="number" id="cr-a" placeholder="40"></div></div><div class="calc-row"><div><div class="c-lbl">Poids (kg)</div><input class="c-inp" type="number" id="cr-p" placeholder="70" step="0.5"></div><div><div class="c-lbl">Sexe</div><select class="c-inp" id="cr-s"><option value="1">Homme</option><option value="0.85">Femme</option></select></div></div>`,
+   run:()=>{const cr=+document.getElementById('cr-v').value,age=+document.getElementById('cr-a').value,p=+document.getElementById('cr-p').value,k=parseFloat(document.getElementById('cr-s')?.value||1);if(isNaN(cr)||isNaN(age)||isNaN(p))return null;const r=((140-age)*p*k)/(0.814*cr);return{val:r.toFixed(0),unit:'mL/min',interp:r>=90?{t:'✅ Fonction rénale normale',c:'r-ok'}:r>=60?{t:'⚠️ IRC légère (stade 2)',c:'r-lo'}:r>=30?{t:'⚠️ IRC modérée (stade 3)',c:'r-lo'}:{t:'⬆️ IRC sévère (stade 4-5)',c:'r-hi'}};}}
+];
+
+// ── NAVIGATION ──
+const SCRNS = ['home','urgence','protocoles','calculateurs','forum','jobs','profile','admin'];
+function go(id) {
+  SCRNS.forEach(s=>{document.getElementById('scr-'+s)?.classList.remove('active');document.getElementById('nav-'+s)?.classList.remove('active');});
+  document.getElementById('scr-'+id)?.classList.add('active');
+  document.getElementById('nav-'+id)?.classList.add('active');
+  if(id==='calculateurs' && !document.querySelector('#calc-list .calc-card')) buildCalcs();
+  if(id==='protocoles' && !document.querySelector('#proto-list .proto-card')) buildProtos();
+}
+window.go = go;
+
+function switchTab(tab) {
+  document.querySelectorAll('.auth-tab').forEach((t,i)=>t.classList.toggle('active',(i===0&&tab==='login')||(i===1&&tab==='register')));
+  document.getElementById('form-login').classList.toggle('active',tab==='login');
+  document.getElementById('form-register').classList.toggle('active',tab==='register');
+}
+window.switchTab = switchTab;
+
+function toggleForm(id){const el=document.getElementById(id);el.style.display=el.style.display==='none'?'block':'none';}
+window.toggleForm=toggleForm;
+
+function fCat(el){document.querySelectorAll('.f-cat').forEach(c=>c.classList.remove('active'));el.classList.add('active');}
+window.fCat=fCat;
+
+function aTab(tab){
+  const tabs=['pending','users','stats','deleted'];
+  document.querySelectorAll('.a-tab').forEach((t,i)=>t.classList.toggle('active',tabs[i]===tab));
+  document.querySelectorAll('.a-sec').forEach(s=>s.classList.remove('active'));
+  document.getElementById('a-'+tab)?.classList.add('active');
+  if(tab==='deleted') loadDeletedUsers();
+}
+window.aTab=aTab;
+
+// ── URGENCE ──
+function showUrg(id){
+  const d=URGDATA[id]; if(!d) return;
+  const el=document.getElementById('urg-detail');
+  const isOpen=el.classList.contains('show')&&el.dataset.id===id;
+  if(isOpen){el.classList.remove('show');el.dataset.id='';return;}
+  el.dataset.id=id;
+  el.innerHTML=`<div class="urg-dtitle">${d.title}</div>${d.steps.map((s,i)=>`<div class="urg-step"><div class="urg-snum">${i+1}</div><div class="urg-stxt">${s}</div></div>`).join('')}<div class="urg-warn">${d.warn}</div><button class="urg-close" onclick="document.getElementById('urg-detail').classList.remove('show')">✕ Fermer</button>`;
+  el.classList.add('show');
+  el.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+window.showUrg=showUrg;
+
+// ── PROTOCOLES ──
+function buildProtos(filter='',cat='Tous'){
+  const list=document.getElementById('proto-list');
+  const protos=PROTOCOLES.filter(p=>(cat==='Tous'||p.cat===cat)&&(!filter||p.name.toLowerCase().includes(filter.toLowerCase())||p.cat.toLowerCase().includes(filter.toLowerCase())));
+  if(!protos.length){list.innerHTML='<div class="empty">🔍 Aucun protocole trouvé</div>';return;}
+  list.innerHTML=protos.map(p=>`<div class="proto-card"><div class="proto-head" onclick="tProto('${p.id}')"><div class="proto-icon">${p.icon}</div><div><div class="proto-name">${p.name}</div><div class="proto-ctag">${p.cat}</div></div><div class="proto-arr" id="pa-${p.id}">▼</div></div><div class="proto-body" id="pb-${p.id}"><div class="psec"><div class="psec-title">🎯 Objectif</div><div class="psec-text">${p.obj}</div></div><div class="psec"><div class="psec-title">⚗️ Principe</div><div class="psec-text">${p.principe}</div></div><div class="psec"><div class="psec-title">🧰 Matériel</div><div class="psec-text">${p.materiel}</div></div><div class="psec"><div class="psec-title">📋 Étapes</div><ul class="psteps">${p.etapes.map((e,i)=>`<li class="pstep"><div class="pstep-n">${i+1}</div><div class="pstep-t">${e}</div></li>`).join('')}</ul></div><div class="psec"><div class="psec-title">📊 Interprétation</div><div class="psec-text">${p.interpretation}</div></div><div class="pnote">⚠️ ${p.erreurs}</div><button class="ppdf-btn" onclick="toast('PDF bientôt disponible 📄')">📥 Télécharger en PDF</button></div></div>`).join('');
+}
+window.buildProtos=buildProtos;
+
+function tProto(id){const b=document.getElementById('pb-'+id),a=document.getElementById('pa-'+id),open=b.classList.contains('open');document.querySelectorAll('.proto-body').forEach(x=>x.classList.remove('open'));document.querySelectorAll('.proto-arr').forEach(x=>x.textContent='▼');if(!open){b.classList.add('open');a.textContent='▲';}}
+window.tProto=tProto;
+
+function filterProtos(q){buildProtos(q,window._pc||'Tous');}
+window.filterProtos=filterProtos;
+
+function filterProtoCat(el,cat){document.querySelectorAll('.p-cat').forEach(c=>c.classList.remove('active'));el.classList.add('active');window._pc=cat;buildProtos(document.querySelector('.proto-search input')?.value||'',cat);}
+window.filterProtoCat=filterProtoCat;
+
+// ── CALCULATEURS ──
+function buildCalcs(){
+  const list=document.getElementById('calc-list');
+  list.innerHTML=CALCS.map(c=>`<div class="calc-card"><div class="calc-head" onclick="tCalc('${c.id}')"><div class="calc-ic">${c.icon}</div><div><div class="calc-name">${c.name}</div><div class="calc-formula">${c.formula}</div></div><div class="calc-arr" id="ca-arr-${c.id}">▼</div></div><div class="calc-body" id="cb-${c.id}">${c.render()}<button class="c-btn" onclick="runCalc('${c.id}')">CALCULER ▶</button><div class="c-res" id="cr-${c.id}"><div class="c-val" id="cv-${c.id}"></div><div class="c-unit" id="cu-${c.id}"></div><div class="c-interp" id="ci-${c.id}"></div></div></div></div>`).join('');
+}
+window.buildCalcs=buildCalcs;
+
+function tCalc(id){const b=document.getElementById('cb-'+id),a=document.getElementById('ca-arr-'+id),open=b.classList.contains('open');document.querySelectorAll('.calc-body').forEach(x=>x.classList.remove('open'));document.querySelectorAll('[id^="ca-arr-"]').forEach(x=>x.textContent='▼');if(!open){b.classList.add('open');a.textContent='▲';}}
+window.tCalc=tCalc;
+
+function runCalc(id){const c=CALCS.find(x=>x.id===id);if(!c)return;const res=c.run();if(!res){toast('⚠️ Remplis tous les champs');return;}document.getElementById('cv-'+id).textContent=res.val;document.getElementById('cu-'+id).textContent=res.unit;const iEl=document.getElementById('ci-'+id);if(res.interp){iEl.textContent=res.interp.t;iEl.className='c-interp '+res.interp.c;}else{iEl.textContent='';}document.getElementById('cr-'+id).classList.add('show');}
+window.runCalc=runCalc;
+
+// ── INIT ──
+document.addEventListener('DOMContentLoaded',()=>{
+  // Tout masquer — Firebase + splash gèrent l'affichage
+  ['auth-screen','pending-screen','rejected-screen','deleted-screen','main-app'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = 'none';
+  });
+});
+</script>
+</body>
+</html>
